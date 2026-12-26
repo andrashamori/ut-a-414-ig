@@ -4,7 +4,7 @@ export const LEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 export const MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
 export const MOVES = [['Fekvőtámasz', 'fekvőtámasz', 3], ['Felülés', 'felülés', 2], ['Guggolás', 'guggolás', 2], ['Kitörés', 'kitörés', 2], ['Csípőemelés', 'csípőemelés', 1], ['Térdelő fekvőtámasz', 'térdelő fekvőtámasz', 2]]; // a szám a nehézség, ennyi pontot ér egy darab
 export const FIRST = 50; // mindenki ennyiről indul január 1-jén
-export const VERZIO = '2026. december 26. 22:40';
+export const VERZIO = '2026. december 26. 23:20';
 export const MAIN = 3; // ennyi közül lehet belépéskor választani, a többi csere sérülésnél
 export const COLORS = [['Korall', '#ff6b57'], ['Narancs', '#ff8a3c'], ['Borostyán', '#ffb02e'], ['Nap', '#ffd84d'], ['Citrom', '#e6f04a'], ['Lime', '#b4ee3f'], ['Smaragd', '#3ddc84'], ['Menta', '#5cf0b8'], ['Türkiz', '#22d3c5'], ['Lagúna', '#2cc9f0'], ['Égbolt', '#5cb6ff'], ['Kobalt', '#5b8cff'], ['Indigó', '#8088ff'], ['Ibolya', '#a57bff'], ['Orchidea', '#cf72ff'], ['Fukszia', '#f45de0'], ['Pink', '#ff5fae'], ['Málna', '#ff5580'], ['Barack', '#ffb199'], ['Rózsa', '#ffa3c7'], ['Levendula', '#c9b6ff'], ['Jég', '#b5e3ff'], ['Pisztácia', '#c8eeb0'], ['Hó', '#f4f1ea']];
 
