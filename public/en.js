@@ -503,9 +503,6 @@ Nem sikerül? Folytatás a böngészőben|Not working? Continue in the browser
 Kint van.|It's on your phone.
 Zárd be ezt az oldalt, és nyisd meg az új ikonról:|Close this page and open it from the new icon:
 Egy koppintás, és kint van a telefonodon.|One tap and it's on your phone.
-Egy pillanat…|One moment…
-Nem jön fel semmi? Mutasd a lépéseket|Nothing happens? Show me the steps
-Itt lent kezdd|Start down here
 Meghívókód|Invite code
 Én indítom a csapatot|I'm starting the team
 Kötélre lépek|Join the rope
@@ -997,18 +994,23 @@ Visszajött érte|Came back for it
 # óra szünet után is folytatta|carried on after a $1-hour break
 Egész napos műszak|All-day shift
 # óra telt el az első és az utolsó között|$1 hours between the first set and the last
-Másolópapír|Copy paste
-# sorozat, mind # ismétlés|$1 sets of exactly $2 reps
 Rekorder|Record breaker
 a régi rekordja # volt, most #|the old record was $1, now it's $2
 Könnyű kézzel|Light touch
 # napon simán ment fejben|easy on the mind on $1 days
 Bökdöső|The nudger
 # bökés a többieknek|$1 nudges to the others
-Regényíró|Novelist
-# betű egyetlen üzenetben|$1 characters in one message
 Páros lábbal|Even steven
 # sorozat, csupa páros szám|$1 sets, all even numbers
+Előfutár|Front runner
+# napon ő végzett először a csapatból|first of the team to finish on $1 days
+Ő tette teljessé|Made it complete
+# napon ő volt az utolsó láncszem, és nem engedte el|the last link on $1 days, and never let go
+Most te jössz|Now it's your turn
+Az iPhone-on ezt egy gomb nem teheti meg helyetted. Három koppintás:|On iPhone, a button can't do this for you. Three taps:
+Három koppintás, és kint van:|Three taps and it's there:
+Töltődik…|Downloading…
+Pár másodperc, és ott az ikon a telefonodon.|A few seconds and the icon is on your phone.
 `;
 const HO = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'], MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], mo = (h) => MO[HO.indexOf(h.toLowerCase())];
 const EX = new Map(), PT = []; for (const l of T.split('\n')) { const i = l.indexOf('|'); if (i < 1) continue; const h = l.slice(0, i), e = l.slice(i + 1); if (!/[*#]/.test(h)) EX.set(h, e); else PT.push([new RegExp('^' + h.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '(.+?)').replace(/#/g, '(\\d[\\d\\u00a0 ]*)(?:-[a-záéíóöőúüű]+)?') + '$'), e, h.replace(/[*#]/g, '').length]); } PT.sort((a, b) => b[2] - a[2]);

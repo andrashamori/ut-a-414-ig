@@ -10,7 +10,9 @@ export function dijak({ S, a, z, d, P, num, hm }) {
   const kesz = (p) => N.map((q) => [q, K.doneAt(p.v, q)]).filter((x) => x[1] !== null && x[1] < 24), teljes = (p) => N.filter((q) => K.complete(p.v, q)), legj = (X, f) => X.reduce((b, x) => (b === null || f(x) > f(b) ? x : b), null);
   const uz = (p, t) => S.msgs.filter((q) => q.uid === p.v.id && (!t || q.t === t) && K.clock(q.at).day >= a && K.clock(q.at).day <= z), szoras = (X) => { const m = X.reduce((x, y) => x + y, 0) / X.length; return Math.sqrt(X.reduce((x, y) => x + (y - m) ** 2, 0) / X.length); };
   const kozok = (p) => N.flatMap((q) => { const s = L(p).filter((x) => x.d === q).sort((x, y) => x.at - y.at); return s.slice(1).map((x, i) => ({ d: q, p: (x.at - s[i].at) / 6e4 })); }), iv = (p) => legj(N.map((q) => { const s = L(p).filter((x) => x.d === q); return { d: q, h: s.length > 1 ? Math.max(...s.map((x) => x.h)) - Math.min(...s.map((x) => x.h)) : 0 }; }), (x) => x.h);
-  const roham = (p) => { const t = teljes(p).map((q) => p.v.sets[q].length); return t.length ? Math.min(...t) : 0; }, klon = (p) => { const c = {}; for (const s of L(p)) c[s.n] = (c[s.n] || 0) + 1; return Object.entries(c).sort((x, y) => y[1] - x[1])[0] || [0, 0]; }, napon = (p, w) => kesz(p).find((x) => K.dateOf(x[0]).getUTCDay() === w), late = (p) => Math.max(0, ...kesz(p).map((x) => x[1])), hv = (p) => N.filter((q) => [0, 6].includes(K.dateOf(q).getUTCDay())).reduce((s, q) => s + K.done(p.v, q), 0), pont = (p) => teljes(p).filter((q) => K.done(p.v, q) === K.target(p.v, q)).length;
+  const roham = (p) => { const t = teljes(p).map((q) => p.v.sets[q].length); return t.length ? Math.min(...t) : 0; }, napon = (p, w) => kesz(p).find((x) => K.dateOf(x[0]).getUTCDay() === w), late = (p) => Math.max(0, ...kesz(p).map((x) => x[1])), hv = (p) => N.filter((q) => [0, 6].includes(K.dateOf(q).getUTCDay())).reduce((s, q) => s + K.done(p.v, q), 0), pont = (p) => teljes(p).filter((q) => K.done(p.v, q) === K.target(p.v, q)).length;
+  // ki végzett elsőként, és ki tette teljessé a napot (csak ha mindenkinek megvolt)
+  const rend = N.map((q) => { const k = P.map((p) => [p, K.doneAt(p.v, q)]).filter((x) => x[1] !== null && x[1] < 24).sort((x, y) => x[1] - y[1]); return { e: P.length > 1 && k[0]?.[0], u: P.length > 1 && k.length === P.length && k.at(-1)[0] }; }), elso = (p) => rend.filter((x) => x.e === p).length, zaro = (p) => rend.filter((x) => x.u === p).length;
   const A = [
     ['Ráadás', (p) => K.bonus(p.v, a, z).n, (p) => `+${K.bonus(p.v, a, z).n} a napi adagokon felül`, R.plusz],
     ['Hajnali madár', (p) => (p.o.first < 9 ? 24 - p.o.first : 0), (p) => `${hm(p.o.first)}-kor már nyomta`, R.nap],
@@ -36,11 +38,11 @@ export function dijak({ S, a, z, d, P, num, hm }) {
     ['Nincs pihenő', (p) => { const k = kozok(p).filter((x) => x.p >= .5); return k.length ? Math.max(0, 60 - Math.min(...k.map((x) => x.p))) : 0; }, (p) => `két sorozat között ${Math.max(1, Math.round(Math.min(...kozok(p).filter((x) => x.p >= .5).map((x) => x.p))))} perc`, R.ujj],
     ['Visszajött érte', (p) => { const k = legj(kozok(p), (x) => x.p); return k && k.p >= 300 ? k.p : 0; }, (p) => `${Math.floor(legj(kozok(p), (x) => x.p).p / 60)} óra szünet után is folytatta`, R.szunet],
     ['Egész napos műszak', (p) => (iv(p)?.h >= 8 ? iv(p).h : 0), (p) => `${Math.floor(iv(p).h)} óra telt el az első és az utolsó között`, R.szet],
-    ['Másolópapír', (p) => (klon(p)[1] >= 4 ? klon(p)[1] : 0), (p) => `${klon(p)[1]} sorozat, mind ${klon(p)[0]} ismétlés`, R.ketto],
+    ['Előfutár', (p) => elso(p), (p) => `${elso(p)} napon ő végzett először a csapatból`, R.nyil],
     ['Rekorder', (p) => (p.was && p.o.max > p.was ? p.o.max - p.was : 0), (p) => `a régi rekordja ${p.was} volt, most ${p.o.max}`, R.lepcso],
     ['Könnyű kézzel', (p) => N.filter((q) => K.complete(p.v, q) && p.v.ends[q]?.mind === 0).length, (p) => `${N.filter((q) => K.complete(p.v, q) && p.v.ends[q]?.mind === 0).length} napon simán ment fejben`, R.mosoly],
     ['Bökdöső', (p) => uz(p, 'poke').length, (p) => `${uz(p, 'poke').length} bökés a többieknek`, R.ujj],
-    ['Regényíró', (p) => { const m = Math.max(0, ...uz(p, 'chat').map((q) => q.text.length)); return m >= 60 ? m : 0; }, (p) => `${Math.max(...uz(p, 'chat').map((q) => q.text.length))} betű egyetlen üzenetben`, R.buborek],
+    ['Ő tette teljessé', (p) => zaro(p), (p) => `${zaro(p)} napon ő volt az utolsó láncszem, és nem engedte el`, R.pipa],
     ['Páros lábbal', (p) => db(p, (s) => s.n % 2 === 0), (p) => `${db(p, (s) => s.n % 2 === 0)} sorozat, csupa páros szám`, R.ketto],
   ], POT = [['Kitartás', 0, (p) => `${teljes(p).length} nap megvolt a hétből`, R.pipa], ['Munkabírás', 0, (p) => `${num(p.o.sum)} ismétlés egy hét alatt`, R.lepcso], ['Csendes erő', 0, (p) => `${p.o.sets} sorozat, szó nélkül`, R.fel]];
   let n = 0; for (let q = 0; q < d; q++) if (K.camp(q)?.style === 'dijak') n++; // hányadik kiosztó az évben

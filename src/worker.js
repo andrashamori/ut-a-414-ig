@@ -181,7 +181,7 @@ export default {
       } else if (req.method === 'POST' && p === '/api/tr') return await fordit(env, me, await req.json());
       else if (p !== '/api/events') return bad('Nincs ilyen.', 404);
       const after = Math.max(0, parseInt(url.searchParams.get('after') || '0', 10) || 0), r = (await db.prepare('SELECT * FROM events WHERE id>? ORDER BY id LIMIT 5000').bind(after).all()).results;
-      return J({ uid: me.id, now: Date.now(), v: env.VER?.id, more: r.length === 5000, events: r.map((e) => ({ ...e, d: e.d ? JSON.parse(e.d) : undefined })), ...(after ? {} : { invite: await meta(db, 'invite', () => code(8)), vapid: (await vapid(db)).pub, lang: (await db.prepare('SELECT v FROM meta WHERE k=?').bind('lang:' + me.id).first())?.v }), langs: Object.fromEntries((await db.prepare("SELECT k,v FROM meta WHERE k LIKE 'lang:%'").all()).results.map((r) => [r.k.slice(5), r.v])) });
+      return J({ uid: me.id, now: Date.now(), v: env.VER?.id, more: r.length === 5000, events: r.map((e) => ({ ...e, d: e.d ? JSON.parse(e.d) : undefined })), ...(after ? {} : { invite: await meta(db, 'invite', () => code(8)), vapid: (await vapid(db)).pub, lang: (await db.prepare('SELECT v FROM meta WHERE k=?').bind('lang:' + me.id).first())?.v }) });
     } catch (e) { console.error(e); return bad('Váratlan hiba. Próbáld újra.', 500); }
   },
   async scheduled(ev, env, ctx) { ctx.waitUntil(tick(env, ev.scheduledTime)); },

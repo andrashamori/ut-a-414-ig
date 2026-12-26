@@ -14,7 +14,7 @@ const tabs = () => { bar.innerHTML = T.map((x) => x.split('|')).map(([k, t]) => 
 const go = (k, v) => {
   if (k === 'f') { ui.m.f = v; return draw(); } if (k === 'level') { const c = K.camp(+v), z = +v <= 72 ? +v : 72; back = { ...ui.m }; return open('letter', { d: +v, z, open: false, gal: 1 }); }
   if (k === 'nyelv') { const e = document.documentElement.lang !== 'en'; D.setLang(e ? 'en' : 'hu'); T[5] = e ? 'nyelv|Magyar' : 'nyelv|English'; return tabs(); }
-  cur = k; tabs(); ui.m = null; ui.on = null; if (k === 'iphone' || k === 'android') { D.info({ open: false, taken: [{ name: 'Dani', color: 10 }, { name: 'Connie', color: 13 }] }); ui.on = { s: 'lang', os: k === 'iphone' ? 'ios' : 'android', code: 'MINTA234', name: '', color: 0, move: 0 }; } else if (k !== 'app') ui.m = { k }; else ui.tab = 'ma'; draw();
+  cur = k; tabs(); ui.m = null; ui.on = null; if (k === 'iphone' || k === 'android') { D.info({ open: false, taken: [{ name: 'Dani', color: 10 }, { name: 'Koni', color: 13 }] }); ui.on = { s: 'lang', os: k === 'iphone' ? 'ios' : 'android', code: 'MINTA234', name: '', color: 0, move: 0 }; } else if (k !== 'app') ui.m = { k }; else ui.tab = 'ma'; draw();
 };
 let back = null; document.addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (b) go(...b.dataset.g.split('|')); else if (back && !ui.m) { ui.m = back; back = null; draw(); } if ((cur === 'iphone' || cur === 'android') && !ui.on) { cur = 'app'; tabs(); } });
 tabs();

@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import * as ece from 'http_ece';
 import { DatabaseSync } from 'node:sqlite';
 import worker, { tick } from '../src/worker.js';
+import { nyelve } from '../public/nyelv.js';
 import * as K from '../public/core.js';
 
 // A Cloudflare D1 helyett ugyanaz az SQLite, helyben
@@ -26,7 +27,7 @@ test('belépés, meghívó, foglalt szín', async () => {
   A = await call('join', null, { name: 'Andris', color: 0, move: 0, start: 50 }); assert.equal(A.s, 200);
   assert.equal((await call('join', null, { name: 'Dani', color: 3, move: 0, start: 50 })).s, 403);
   assert.equal((await call('join', null, { name: 'Dani', color: 0, move: 0, start: 50, code: A.invite })).s, 409);
-  D = await call('join', null, { name: 'Dani', color: 3, move: 0, start: 50, code: A.invite }); C = await call('join', null, { name: 'Connie', color: 4, move: 1, start: 70, code: A.invite.toLowerCase() });
+  D = await call('join', null, { name: 'Dani', color: 3, move: 0, start: 50, code: A.invite }); C = await call('join', null, { name: 'Koni', color: 4, move: 1, start: 70, code: A.invite.toLowerCase() });
   assert.equal(C.s, 200); assert.equal((await state(A.token)).users[C.uid].start, 50); // a többi próbához más számról indul
   sq.prepare('UPDATE users SET start=70 WHERE id=?').run(C.uid); sq.prepare("INSERT INTO events (uid,t,d,at) VALUES (?,'edit','{\"start\":70}',1)").run(C.uid); assert.equal((await call('events', 'ROSSZTOKEN')).s, 401);
 });
@@ -86,6 +87,11 @@ test('chat fordítása: egyszer fordít, aztán a mentettet adja', async () => {
   let hivas = 0; env.AI = { run: async (m, o) => { hivas++; if (m.includes('gemma')) throw new Error('elfogyott'); assert.match(o.messages[0].content, /English/); return { response: ' No matter what. ' }; } };
   await call('do', A.token, { t: 'chat', text: 'Akármi van.' }); const id = sq.prepare("SELECT max(id) i FROM events WHERE t='chat'").get().i;
   assert.equal((await call('tr', A.token, { id, lang: 'en' })).text, 'No matter what.'); assert.equal(hivas, 2); assert.equal((await call('tr', A.token, { id, lang: 'en' })).text, 'No matter what.'); assert.equal(hivas, 2); inbox();
+});
+test('fordítás gomb: csak az idegen nyelvű üzenetnél', () => {
+  for (const x of ['Akármi van.', 'Megvan a mai', 'na megyek edzeni', 'meg 20 van hatra', 'hol vagytok']) assert.equal(nyelve(x), 'hu', x);
+  for (const x of ['No matter what.', "Let's go!", 'your turn', "I'm done for today"]) assert.equal(nyelve(x), 'en', x);
+  for (const x of ['ok', '100', '💪', 'Dani']) assert.equal(nyelve(x), null, x);
 });
 test('elveszett kulcs: a csapattárs egyszer használható kódot kér, és ő újra bejut', async () => {
   const q = await call('do', A.token, { t: 'kod', to: C.uid }); assert.match(q.kod, /^[A-Z2-9]{8}$/); assert.ok(inbox().some((x) => x.who === 'C' && /belépőkód/.test(x.title)));

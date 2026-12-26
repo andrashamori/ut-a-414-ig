@@ -3,7 +3,7 @@ import * as K from '../public/core.js';
 const T0 = Date.UTC(2027, 2, 15, 15, 12), r0 = performance.now(); Date.now = () => T0 + performance.now() - r0;
 let R = 11, id = 0; const rnd = () => (R = R * 16807 % 2147483647) / 2147483647, E = [], at = (d, h) => K.START + d * K.DAY + h * 36e5 - 36e5;
 const ev = (uid, t, ts, o = {}) => E.push({ uid, t, at: ts, ...o });
-const P = [['andris', 'Andris', 0, 0, 50, 15, [7, 7, 8, 12, 13, 15, 18, 19, 20, 21]], ['dani', 'Dani', 10, 0, 50, 14, [6, 8, 9, 11, 14, 16, 17, 21, 22]], ['connie', 'Connie', 13, 1, 50, 17, [5, 6, 6, 9, 12, 13, 19, 20]]];
+const P = [['andris', 'Andris', 0, 0, 50, 15, [7, 7, 8, 12, 13, 15, 18, 19, 20, 21]], ['dani', 'Dani', 10, 0, 50, 14, [6, 8, 9, 11, 14, 16, 17, 21, 22]], ['connie', 'Koni', 13, 1, 50, 17, [5, 6, 6, 9, 12, 13, 19, 20]]];
 if (globalThis.HET) for (const [i, n] of ['Zsuzsa', 'Bence', 'Kata', 'Alexandra'].entries()) P.push([n.toLowerCase(), n, [3, 6, 16, 20][i], i, 0, 50, 13 + i, [6 + i, 9, 12, 17, 20]].filter((_, j) => j !== 4)); // hétfős csapat próbája
 for (const [u, name, color, move, start, base, H] of P) {
   ev(u, 'join', at(0, 0) + 1e3, { d: { name, color, move, start } });
@@ -21,7 +21,7 @@ globalThis.DEMO = { uid: 'andris', async api(p, b) {
     const c = K.clock(), push = (uid, t, o) => E.push({ id: ++id, uid, t, at: Date.now(), ...o }), { t, day, n, ...d } = b, w = K.weekOf(c.day);
     if (t === 'set') push('andris', t, { day, n, d: { m: b.m } }); else if (t === 'end') push('andris', t, { day, d }); else if (t === 'card' || t === 'cardok') push('andris', t, { day: c.day, d: { week: w, c: b.c } }); else if (t === 'duel') push('andris', t, { day: c.day, d: { to: b.to, n, until: K.sundayOf(c.day) } }); else if (t === 'plan') push('andris', t, { day: c.day, n: E.findLast((e) => e.t === 'miss').n, d }); else push('andris', t, { day: c.day, d });
   }
-  return { uid: 'andris', langs: { andris: 'hu', dani: 'hu', connie: 'en' }, now: Date.now(), events: E.filter((e) => e.id > after) };
+  return { uid: 'andris', now: Date.now(), events: E.filter((e) => e.id > after) };
 } };
 if (globalThis.SZAKAD) { for (let i = E.length; i--;) if (E[i].uid === 'andris' && E[i].day === 72 && (E[i].t !== 'set' || E[i].n > 20)) E.splice(i, 1); const m = 122 - E.filter((e) => e.uid === 'andris' && e.t === 'set' && e.day === 72).reduce((a, e) => a + e.n, 0); ev('andris', 'miss', at(73, 12), { day: 72, n: m, d: { n: m } }); E.at(-1).id = ++id; }
 await import('../public/app.js');

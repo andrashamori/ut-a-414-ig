@@ -64,5 +64,5 @@ A `public/core.js`-t a szerver is használja, a lezárt napokat visszamenőleg i
 
 ## Díjak és chatfordítás
 - A heti díjak a `public/dijak.js`-ben vannak, soronként egy. Új díj: egy új sor, és a fordítása az `en.js`-be.
-- A chatüzeneteket a Cloudflare Workers AI fordítja (`/api/tr`), napi ingyenkerettel. Egy üzenetet nyelvenként egyszer fordít, utána a mentettet adja.
+- „Fordítás” gomb csak az idegen nyelvű üzenetnél van (`public/nyelv.js` dönti el). A chatüzeneteket a Cloudflare Workers AI fordítja (`/api/tr`), napi ingyenkerettel. Egy üzenetet nyelvenként egyszer fordít, utána a mentettet adja.
 - Közös levél legfeljebb egy hetet vár valakire (`waits` a `core.js`-ben), így nem akad el, ha valaki abbahagyja.
