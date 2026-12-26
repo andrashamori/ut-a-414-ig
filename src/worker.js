@@ -1,0 +1,152 @@
+import { clock, et, target, share, weekOf, sundayOf, CARDS, hand, MOVES, COLORS, BACKS, DAYS } from '../public/core.js';
+import { newVapid, send } from './push.js';
+
+const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const bad = (m, s = 400) => J({ error: m }, s);
+const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const code = (n) => { let o = ''; while (o.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n))) if (b < 248 && o.length < n) o += ABC[b % 31]; return o; };
+const hash = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+const int = (v, a, b) => (Number.isInteger(v) && v >= a && v <= b ? v : null);
+const str = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n) : '');
+
+let ready;
+const setup = (db) => (ready ||= db.batch([
+  'CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, t TEXT NOT NULL, day INTEGER, n INTEGER, d TEXT, at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS ev_day ON events (t, day)',
+  'CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, token TEXT UNIQUE NOT NULL, name TEXT, color INTEGER, move INTEGER, start INTEGER, first INTEGER, remind INTEGER DEFAULT 18, miss INTEGER, missn INTEGER, misses INTEGER DEFAULT 0, pfrom INTEGER, pdays INTEGER, pm INTEGER, slot INTEGER, out INTEGER)',
+  'CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, uid TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)',
+].map((q) => db.prepare(q))).catch((e) => { ready = null; throw e; }));
+const meta = async (db, k, make) => {
+  const r = await db.prepare('SELECT v FROM meta WHERE k=?').bind(k).first(); if (r) return r.v;
+  await db.prepare('INSERT OR IGNORE INTO meta VALUES (?,?)').bind(k, await make()).run();
+  return (await db.prepare('SELECT v FROM meta WHERE k=?').bind(k).first()).v;
+};
+const vapid = async (db) => JSON.parse(await meta(db, 'vapid', async () => JSON.stringify(await newVapid())));
+const once = async (db, k) => (await db.prepare('INSERT OR IGNORE INTO meta VALUES (?,1)').bind('s:' + k).run()).meta.changes > 0;
+const log = (db, uid, t, day, n, d, at = Date.now()) => db.prepare('INSERT INTO events (uid,t,day,n,d,at) VALUES (?,?,?,?,?,?)').bind(uid, t, day ?? null, n ?? null, d ? JSON.stringify(d) : null, at);
+const users = async (db) => (await db.prepare('SELECT * FROM users').all()).results;
+const sums = async (db, a, b = a) => { const o = {}; for (const r of (await db.prepare("SELECT uid,day,SUM(n) s FROM events WHERE t='set' AND day BETWEEN ? AND ? GROUP BY uid,day").bind(a, b).all()).results) o[r.uid + ':' + r.day] = r.s; return o; };
+
+/** Értesítés a megadott embereknek. Az elavult feliratkozásokat törli. */
+async function notify(env, uids, title, body, url = '/', tag) {
+  if (!uids.length) return 0;
+  const L = (await env.DB.prepare(`SELECT * FROM subs WHERE uid IN (${uids.map(() => '?').join(',')}) LIMIT 40`).bind(...uids).all()).results; if (!L.length) return 0;
+  const v = await vapid(env.DB), c = env.CONTACT || 'https://github.com/andrashamori';
+  const r = await Promise.allSettled(L.map(async (s) => { const q = await send(v, c, s, { title, body, url, tag }); if (q.status === 404 || q.status === 410) await env.DB.prepare('DELETE FROM subs WHERE endpoint=?').bind(s.endpoint).run(); return q.ok; }));
+  return r.filter((x) => x.value).length;
+}
+
+async function join(req, env) {
+  const b = await req.json(), db = env.DB, name = str(b.name, 16), color = int(b.color, 0, COLORS.length - 1), move = int(b.move, 0, MOVES.length - 1), start = int(b.start, 1, 500);
+  if (!name || color === null || move === null || start === null) return bad('Hiányzik valami a belépéshez.');
+  const U = await users(db), inv = await meta(db, 'invite', () => code(8));
+  if (U.length && str(b.code, 12).toUpperCase() !== inv) return bad('Ez a meghívókód nem jó.', 403);
+  if (U.length >= 12) return bad('Betelt a csapat.', 403);
+  if (U.some((u) => u.color === color)) return bad('Ezt a színt közben elvitték. Válassz másikat.', 409);
+  if (U.some((u) => u.name.toLowerCase() === name.toLowerCase())) return bad('Ilyen név már van.', 409);
+  const token = code(16), id = code(8).toLowerCase(), at = Date.now(), first = Math.max(0, clock(at).day);
+  await db.batch([db.prepare('INSERT INTO users (id,token,name,color,move,start,first) VALUES (?,?,?,?,?,?,?)').bind(id, await hash(token), name, color, move, start, first), log(db, id, 'join', null, null, { name, color, move, start }, at)]);
+  if (U.length) await notify(env, U.map((u) => u.id), `${name} kötélre lépett`, 'Eggyel többen vagytok.', '/#csapat');
+  return J({ token, uid: id, invite: inv });
+}
+
+async function act(env, me, b, ctx) {
+  const db = env.DB, at = Date.now(), c = clock(at), day = c.day, t = b.t, all = await users(db), others = all.filter((u) => u.id !== me.id && u.out === null).map((u) => u.id), later = (p) => ctx.waitUntil(p);
+  const who = (id) => all.find((u) => u.id === id);
+  if (t === 'set') {
+    const n = int(b.n, -500, 500), d = int(b.day, -400, DAYS - 1); if (!n || d === null) return bad('Ez a szám nem jó.');
+    if (d !== day && !(d === day - 1 && c.h < 12)) return bad('Ezt a napot már nem lehet módosítani.');
+    const was = (await sums(db, d))[me.id + ':' + d] || 0; if (was + n < 0 || was + n > 3000) return bad('Ez a szám nem jó.');
+    await log(db, me.id, 'set', d, n, null, at).run();
+    const g = target(me, d); if (was < g && was + n >= g && d === day && await once(db, `done:${me.id}:${d}`)) {
+      const S = await sums(db, d), rest = all.filter((u) => u.id !== me.id && u.out === null && (S[u.id + ':' + d] || 0) < target(u, d));
+      const fin = all.filter((u) => u.out === null && u.id !== me.id).length > 0 && !rest.length;
+      if (fin) later(notify(env, others, 'Ma is tart a kötél', 'Mindenki megcsinálta a mait.', '/#csapat', 'nap'));
+      else for (const u of rest) later(notify(env, [u.id], `${me.name} megcsinálta a mait`, `Neked még ${target(u, d) - (S[u.id + ':' + d] || 0)} van hátra.`, '/', 'nap'));
+    }
+  } else if (t === 'end') {
+    const x = int(b.body, 0, 2), y = int(b.mind, 0, 2), d = int(b.day, -400, DAYS - 1); if (x === null || y === null || d === null || d > day || d < day - 1) return bad('Hibás válasz.');
+    await log(db, me.id, 'end', d, null, { body: x, mind: y }, at).run();
+  } else if (t === 'edit') {
+    const o = {}; const nm = str(b.name, 16); if (nm) { if (all.some((u) => u.id !== me.id && u.name.toLowerCase() === nm.toLowerCase())) return bad('Ilyen név már van.'); o.name = nm; }
+    if (b.color !== undefined) { const k = int(b.color, 0, COLORS.length - 1); if (k === null || all.some((u) => u.id !== me.id && u.color === k)) return bad('Ez a szín foglalt.'); o.color = k; }
+    if (b.remind !== undefined) { const k = int(b.remind, 6, 22); if (k === null) return bad('Hibás időpont.'); o.remind = k; }
+    if (b.start !== undefined) { const k = int(b.start, 1, 500); if (k === null || day >= me.first + 1) return bad('A kezdő szám a rajt után már nem változhat.'); o.start = k; }
+    const K = Object.keys(o); if (!K.length) return bad('Nincs mit menteni.');
+    await db.batch([db.prepare(`UPDATE users SET ${K.map((k) => k + '=?').join(',')} WHERE id=?`).bind(...K.map((k) => o[k]), me.id), log(db, me.id, 'edit', null, null, o, at)]);
+  } else if (t === 'plan') {
+    const n = [3, 5, 7].includes(b.days) ? b.days : 0, slot = int(b.slot, 0, 23), place = str(b.place, 24); if (!n || slot === null || !place || me.miss === null || me.pfrom !== null || me.out !== null) return bad('Most nincs mit megtervezni.');
+    await db.batch([db.prepare('UPDATE users SET pfrom=?,pdays=?,pm=missn,slot=? WHERE id=?').bind(day, n, slot, me.id), log(db, me.id, 'plan', day, me.missn, { days: n, slot, place }, at)]);
+    later(notify(env, others, `${me.name} visszakapaszkodik`, `${n} nap alatt utolér titeket. Bökd meg, ha elakad.`, '/#csapat'));
+  } else if (t === 'card') {
+    const w = weekOf(day), h = hand(me.id, w), k = int(b.c, 0, CARDS.length - 1); if (day < 0 || k === null || !h.includes(k)) return bad('Ez a lap nincs a kezedben.');
+    const n = (await db.prepare("SELECT COUNT(*) c FROM events WHERE uid=? AND t='card' AND n=?").bind(me.id, w).first()).c; if (n >= 2) return bad('Ezen a héten már nem húzhatsz újat.');
+    await log(db, me.id, 'card', day, w, { week: w, c: k }, at).run();
+  } else if (t === 'cardok') await log(db, me.id, 'cardok', day, null, { week: weekOf(day) }, at).run();
+  else if (t === 'chat') { const x = str(b.text, 400); if (!x) return bad('Üres üzenet.'); await log(db, me.id, 'chat', day, null, { text: x }, at).run(); later(notify(env, others, me.name, x, '/#csapat')); }
+  else if (t === 'share') { const o = { title: str(b.title, 60), big: str(b.big, 12), sub: str(b.sub, 120) }; if (!o.title || !o.big) return bad('Nincs mit megosztani.'); await log(db, me.id, 'share', day, null, o, at).run(); later(notify(env, others, `${me.name}: ${o.big}`, o.title, '/#csapat')); }
+  else if (t === 'poke') {
+    const u = who(b.to); if (!u || u.id === me.id) return bad('Őt nem lehet megbökni.'); if (!await once(db, `poke:${me.id}:${u.id}:${day}`)) return bad('Ma már megbökted.');
+    await log(db, me.id, 'poke', day, null, { to: u.id }, at).run(); const s = (await sums(db, day))[u.id + ':' + day] || 0, r = target(u, day) - s;
+    later(notify(env, [u.id], `${me.name} megbökött`, r > 0 ? `Még ${r}. Akármi van.` : 'Szép volt ma.', '/'));
+  } else if (t === 'duel') {
+    const u = who(b.to), n = int(b.n, 5, 500); if (!u || u.id === me.id || u.out !== null || !n) return bad('Ez a kihívás nem jó.');
+    await log(db, me.id, 'duel', day, null, { to: u.id, n, until: Math.max(sundayOf(day), day + 1) }, at).run(); later(notify(env, [u.id], `${me.name} kihívott`, `Ki nyom ${et(n)} egyben? Nézd meg, és döntsd el.`, '/#kihivas'));
+  } else if (t === 'duelr') {
+    const e = await db.prepare("SELECT uid,d FROM events WHERE id=? AND t='duel'").bind(int(b.ref, 1, 1e9) || 0).first(); if (!e || JSON.parse(e.d).to !== me.id) return bad('Nincs ilyen kihívás.');
+    await log(db, me.id, 'duelr', day, null, { ref: b.ref, ok: !!b.ok }, at).run(); later(notify(env, [e.uid], b.ok ? `${me.name} állja` : `${me.name} most kihagyja`, b.ok ? 'Indul a párbaj, vasárnap estig tart.' : 'Hívd ki máskor.', '/#kihivas'));
+  } else return bad('Ismeretlen művelet.');
+  return null;
+}
+
+/** Negyedóránként fut: esti emlékeztetők, délben pedig lezárja a tegnapi napot. */
+export async function tick(env, now = Date.now()) {
+  const db = env.DB; await setup(db); const c = clock(now), day = c.day, U = (await users(db)).filter((u) => u.out === null); if (!U.length || day >= DAYS + 1) return;
+  const S = await sums(db, day - 8, day), sum = (u, d) => S[u.id + ':' + d] || 0;
+  if (day < 0) { if (day === -1 && c.h >= 18 && await once(db, 'rajt')) await notify(env, U.map((u) => u.id), 'Holnap indul', 'Az első adag vár. Akármi van.', '/'); return; }
+  for (const u of U) {
+    const left = target(u, day) - sum(u, day); if (left <= 0 || day >= DAYS || day < u.first) continue;
+    if (c.h >= u.remind && c.h < 21 && await once(db, `r1:${u.id}:${day}`)) await notify(env, [u.id], `Még ${left} van hátra`, `${24 - c.h} órád van. Kezdd el egy kis sorozattal.`, '/', 'nap');
+    if (c.h >= 21 && await once(db, `r2:${u.id}:${day}`)) await notify(env, [u.id], `Meredek az út: még ${left}`, `Három sorozat, egyenként ${Math.ceil(left / 3)}. Éjfélig megvan.`, '/', 'nap');
+    if (u.pfrom !== null && u.slot !== null && c.h >= u.slot && c.h < u.slot + 2 && day < u.pfrom + u.pdays && await once(db, `p:${u.id}:${day}`)) await notify(env, [u.id], 'Ezt ígérted magadnak', `Ma ${share(u.pm, u.pdays, day - u.pfrom)} darab pótlás is jár a kötélhez.`, '/', 'terv');
+  }
+  if (c.h >= 8 && weekOf(day) !== weekOf(day - 1) && await once(db, `lap:${weekOf(day)}`)) await notify(env, U.map((u) => u.id), 'Új hét, új lap', 'Húzd ki a heti próbádat.', '/#probak');
+  const y = day - 1; if (c.h < 12 || y < 0 || !await once(db, `zar:${y}`)) return;
+  for (const u of U) {
+    if (y < u.first) continue; const others = U.filter((x) => x.id !== u.id).map((x) => x.id), miss = target(u, y) - sum(u, y);
+    const out = async () => { await db.batch([db.prepare('UPDATE users SET out=?,pfrom=NULL WHERE id=?').bind(y, u.id), log(db, u.id, 'out', y, null, null, now)]); await notify(env, others, `${u.name} kiesett`, 'A kötél nélküle megy tovább.', '/#csapat'); await notify(env, [u.id], 'Itt elszakadt', 'A közös kötélen véget ért. A saját napjaidat tovább írhatod.', '/'); };
+    if (miss > 0) {
+      if (u.pfrom !== null || u.misses >= BACKS) { await out(); continue; }
+      await db.batch([db.prepare('UPDATE users SET miss=?,missn=?,misses=misses+1 WHERE id=?').bind(y, miss, u.id), log(db, u.id, 'miss', y, miss, null, now)]);
+      await notify(env, [u.id], 'Itt elszakadt', 'Nyisd meg az appot. Van valami, amit látnod kell.', '/'); await notify(env, others, `${u.name} kötele elszakadt`, 'Még visszahúzhatjátok. Bökd meg.', '/#csapat');
+    } else if (u.pfrom !== null) {
+      if (y >= u.pfrom + u.pdays - 1) { let x = 0; for (let d = u.pfrom; d <= y; d++) x += sum(u, d) - target(u, d); if (x >= u.pm) { await db.batch([db.prepare('UPDATE users SET pfrom=NULL,miss=NULL WHERE id=?').bind(u.id), log(db, u.id, 'back', y, null, null, now)]); await notify(env, [...others, u.id], `${u.name} visszaért`, 'Újra együtt a kötélen.', '/#csapat'); } else await out(); }
+    } else if (u.miss !== null && y > u.miss + 1) await out(); // két napig nem született terv
+  }
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url), p = url.pathname; if (!p.startsWith('/api/')) return env.ASSETS.fetch(req);
+    try {
+      await setup(env.DB); const db = env.DB;
+      if (p === '/api/info') { const U = await users(db); return J({ open: !U.length, taken: U.map((u) => ({ name: u.name, color: u.color })) }); }
+      if (p === '/api/manifest') { const m = await (await env.ASSETS.fetch(new Request(new URL('/manifest.webmanifest', url)))).json(), c = str(url.searchParams.get('m') || '', 12); if (/^[A-Z2-9]{8}$/.test(c)) m.start_url = '/?m=' + c; return J(m); }
+      if (p === '/api/join' && req.method === 'POST') return await join(req, env);
+      const tok = (req.headers.get('authorization') || '').replace(/^Bearer /, '').toUpperCase(), me = tok.length === 16 ? await db.prepare('SELECT * FROM users WHERE token=?').bind(await hash(tok)).first() : null;
+      if (!me) return bad('Lépj be újra.', 401);
+      if (req.method === 'POST' && p === '/api/do') { const e = await act(env, me, await req.json(), ctx); if (e) return e; }
+      else if (req.method === 'POST' && p === '/api/sub') {
+        const b = await req.json(); let host = ''; try { const q = new URL(b.endpoint); host = q.protocol === 'https:' || env.DEV ? q.hostname : ''; } catch {}
+        if (!host || typeof b.keys?.p256dh !== 'string' || typeof b.keys?.auth !== 'string') return bad('Hibás feliratkozás.');
+        if (!env.DEV && !/(^|\.)(googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(host)) return bad('Ismeretlen értesítési szolgáltató.');
+        await db.prepare('INSERT OR REPLACE INTO subs VALUES (?,?,?,?)').bind(b.endpoint, me.id, b.keys.p256dh, b.keys.auth).run();
+        const n = b.quiet ? 1 : await notify(env, [me.id], 'Működik az értesítés', 'Innentől szólunk, ha kell. Akármi van.'); return J({ ok: n > 0 });
+      } else if (p !== '/api/events') return bad('Nincs ilyen.', 404);
+      const after = Math.max(0, parseInt(url.searchParams.get('after') || '0', 10) || 0), r = (await db.prepare('SELECT * FROM events WHERE id>? ORDER BY id LIMIT 5000').bind(after).all()).results;
+      return J({ uid: me.id, now: Date.now(), more: r.length === 5000, events: r.map((e) => ({ ...e, d: e.d ? JSON.parse(e.d) : undefined })), ...(after ? {} : { invite: await meta(db, 'invite', () => code(8)), vapid: (await vapid(db)).pub }) });
+    } catch (e) { console.error(e); return bad('Váratlan hiba. Próbáld újra.', 500); }
+  },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(tick(env, ev.scheduledTime)); },
+};

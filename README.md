@@ -1,0 +1,44 @@
+# Út a 414-ig
+
+365 nap, egy kötélen. 2027. január 1-jén mindenki a saját számával indul (alapból 50), és minden nap eggyel többet csinál. December 31-én 414.
+
+Telefonra telepíthető webapp (iPhone és Android), közös csapattal és értesítésekkel. Ingyenes Cloudflare csomagon fut.
+
+## Élesítés (egyszer kell)
+
+1. Regisztrálj vagy lépj be: https://dash.cloudflare.com
+2. **Workers & Pages → Create application → Import a repository**, és válaszd ki ezt a repót.
+3. A beállításokon ne változtass, **Save and Deploy**. Az adatbázist magától létrehozza.
+4. Nyisd meg a kapott `….workers.dev` címet, és **rögtön lépj be elsőként**. Aki elsőnek lép be, az indítja a csapatot, utána már csak meghívóval lehet csatlakozni.
+5. A többieknek az appból küldj meghívót: Csapat → Meghívok.
+
+Ha a repó `main` ága változik, a Cloudflare pár percen belül magától kiteszi az új változatot. Az adatok megmaradnak.
+
+## Telepítés telefonra
+
+- **iPhone (iOS 16.4 vagy újabb):** Safariban nyisd meg a linket, Megosztás → Főképernyőhöz adás. Az új ikonról nyisd meg, ott lépj be, és ott engedélyezd az értesítést. Safari-fülből nem jön értesítés.
+- **Android:** Chrome-ban nyisd meg, Telepítés, majd engedélyezd az értesítést.
+- A Beállításokban másold ki a **belépőkulcsot**, és tedd el. Új telefonon ezzel lépsz vissza.
+
+## Szabályok
+
+- Az előző napot másnap délig lehet beírni, utána lezárul.
+- Az első kihagyott nap után elszakad a kötél, de van egy visszaút: 3, 5 vagy 7 nap alatt kell pótolni. Két napod van elindulni. Egy évben egyszer jár (`BACKS` a `public/core.js`-ben).
+- Ha a visszaút közben is kimarad egy nap, vagy később még egy, vége.
+- Sérülésnél másik gyakorlat is ér, ugyanannyi darabbal.
+
+## Mi hol van
+
+| Fájl | Mire való |
+|---|---|
+| `public/core.js` | szabályok, próbák, bingó, színek |
+| `public/app.js` | képernyők és szövegek |
+| `public/scenes.js` | hegy, tájak, napi kép |
+| `public/style.css` | kinézet |
+| `src/worker.js` | szerver, értesítések időzítése és szövege |
+| `src/push.js` | értesítések titkosítása |
+| `demo/` | kipróbálható minta kitalált adatokkal (`sh demo/build.sh`) |
+
+Helyben: `npm install`, `npm run dev`, próbák: `npm test`.
+
+A `public/core.js`-t a szerver is használja, a lezárt napokat visszamenőleg is ebből számolja. Év közben a célszámokhoz és a rajt dátumához ne nyúlj.

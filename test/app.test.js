@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import crypto from 'node:crypto';
+import * as ece from 'http_ece';
+import { DatabaseSync } from 'node:sqlite';
+import worker, { tick } from '../src/worker.js';
+import * as K from '../public/core.js';
+
+// A Cloudflare D1 helyett ugyanaz az SQLite, helyben
+const sq = new DatabaseSync(':memory:'), st = (q, a = []) => ({ bind: (...x) => st(q, x), first: async () => sq.prepare(q).get(...a) ?? null, all: async () => ({ results: sq.prepare(q).all(...a) }), run: async () => ({ meta: { changes: Number(sq.prepare(q).run(...a).changes) } }) });
+const DB = { prepare: (q) => st(q), batch: async (L) => { const o = []; for (const x of L) o.push(await x.run()); return o; } }, waits = [], ctx = { waitUntil: (p) => waits.push(p) }, env = { DB, DEV: 1, ASSETS: { fetch: () => new Response('{"name":"x"}') } };
+const real = Date.now; let T = Date.UTC(2026, 11, 28, 12); Date.now = () => T;
+// budapesti idő (télen UTC+1, nyáron UTC+2)
+const at = (d, h, m = 0) => { let t = K.START + d * K.DAY + h * 36e5 + m * 6e4 - 36e5; if (K.clock(t).h !== h) t -= 36e5; T = t; return t; };
+const got = [], box = http.createServer((q, r) => { const b = []; q.on('data', (x) => b.push(x)).on('end', () => { got.push({ who: q.url.slice(1), h: q.headers, b: Buffer.concat(b) }); r.statusCode = q.url === '/dead' ? 410 : 201; r.end(); }); });
+await new Promise((r) => box.listen(0, r)); const base = `http://127.0.0.1:${box.address().port}/`, keys = {};
+const call = async (path, tok, body) => { const r = await worker.fetch(new Request('https://x.dev/api/' + path, { method: body ? 'POST' : 'GET', headers: tok ? { authorization: 'Bearer ' + tok } : {}, body: body && JSON.stringify(body) }), env, ctx); await Promise.all(waits.splice(0)); return { s: r.status, ...(await r.json()) }; };
+const sub = (who) => { const e = crypto.createECDH('prime256v1'); e.generateKeys(); const a = crypto.randomBytes(16); keys[who] = [e, a]; return { endpoint: base + who, keys: { p256dh: e.getPublicKey('base64url'), auth: a.toString('base64url') } }; };
+const inbox = () => got.splice(0).map((g) => ({ who: g.who, ...JSON.parse(ece.decrypt(g.b, { version: 'aes128gcm', privateKey: keys[g.who][0], authSecret: keys[g.who][1].toString('base64url') })), h: g.h }));
+const state = async (t) => K.reduce(K.blank(), (await call('events', t)).events);
+let A, D, C;
+
+test('belépés, meghívó, foglalt szín', async () => {
+  assert.equal((await call('info')).open, true);
+  A = await call('join', null, { name: 'Andris', color: 0, move: 0, start: 50 }); assert.equal(A.s, 200);
+  assert.equal((await call('join', null, { name: 'Dani', color: 3, move: 0, start: 50 })).s, 403);
+  assert.equal((await call('join', null, { name: 'Dani', color: 0, move: 0, start: 50, code: A.invite })).s, 409);
+  D = await call('join', null, { name: 'Dani', color: 3, move: 0, start: 50, code: A.invite }); C = await call('join', null, { name: 'Connie', color: 4, move: 1, start: 70, code: A.invite.toLowerCase() });
+  assert.equal(C.s, 200); assert.equal((await call('events', 'ROSSZTOKEN')).s, 401);
+});
+test('titkosított értesítés, aláírással', async () => {
+  assert.equal((await call('sub', A.token, sub('A'))).ok, true); await call('sub', D.token, sub('D')); await call('sub', C.token, sub('C'));
+  const m = inbox(); assert.equal(m.length, 3); assert.equal(m[0].title, 'Működik az értesítés');
+  const [, t, k] = m[0].h.authorization.match(/^vapid t=(.+), k=(.+)$/), [h, p, sg] = t.split('.'), raw = Buffer.from(k, 'base64url');
+  const pub = crypto.createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: raw.subarray(1, 33).toString('base64url'), y: raw.subarray(33).toString('base64url') }, format: 'jwk' });
+  assert.ok(crypto.verify('sha256', Buffer.from(h + '.' + p), { key: pub, dsaEncoding: 'ieee-p1363' }, Buffer.from(sg, 'base64url')));
+});
+test('sorozat, javítás, a többiek értesítése', async () => {
+  at(0, 7, 30); await call('do', A.token, { t: 'set', day: 0, n: 30 }); await call('do', A.token, { t: 'set', day: 0, n: -30 }); assert.equal(inbox().length, 0);
+  assert.equal((await call('do', A.token, { t: 'set', day: 0, n: -5 })).s, 400); assert.equal((await call('do', A.token, { t: 'set', day: 3, n: 5 })).s, 400);
+  await call('do', A.token, { t: 'set', day: 0, n: 50 }); const m = inbox(); assert.deepEqual(m.map((x) => x.who).sort(), ['C', 'D']); assert.match(m.find((x) => x.who === 'C').body, /70/);
+  const S = await state(A.token); assert.equal(K.done(S.users[A.uid], 0), 50); assert.equal(S.users[A.uid].max, 50);
+});
+test('esti emlékeztető csak annak megy, aki nem végzett, és csak egyszer', async () => {
+  at(0, 18, 0); await tick(env, T); await tick(env, T); let m = inbox(); assert.deepEqual(m.map((x) => x.who).sort(), ['C', 'D']); at(0, 21, 15); await tick(env, T); assert.equal(inbox().length, 2);
+});
+test('kiesés, visszaút, visszatérés', async () => {
+  at(0, 22); await call('do', D.token, { t: 'set', day: 0, n: 50 }); await call('do', C.token, { t: 'set', day: 0, n: 40 }); inbox();
+  at(1, 9); await call('do', C.token, { t: 'set', day: 0, n: 10 }); at(1, 12); await tick(env, T); let S = await state(A.token);
+  assert.deepEqual(S.users[C.uid].miss, { day: 0, m: 20 }); assert.equal((await call('do', C.token, { t: 'set', day: 0, n: 20 })).s, 400);
+  assert.equal((await call('do', C.token, { t: 'plan', days: 3, slot: 6, place: 'konyha' })).s, 200);
+  for (let d = 1; d <= 3; d++) { at(d, 20); await call('do', A.token, { t: 'set', day: d, n: 50 + d }); await call('do', D.token, { t: 'set', day: d, n: 50 + d }); await call('do', C.token, { t: 'set', day: d, n: 70 + d + K.share(20, 3, d - 1) }); at(d + 1, 12); await tick(env, T); }
+  S = await state(A.token); assert.equal(S.users[C.uid].back, 3); assert.equal(S.users[C.uid].out, undefined); inbox();
+});
+test('második kihagyásnál nincs több út', async () => {
+  for (const x of [A, D]) await call('do', x.token, { t: 'set', day: 4, n: 60 }); at(5, 12); await tick(env, T); let S = await state(A.token);
+  assert.equal(S.users[C.uid].out, 4); assert.equal(K.active(S.users[C.uid]), false); assert.equal(K.active(S.users[A.uid]), true); assert.ok(inbox().some((x) => /kiesett/.test(x.title)));
+});
+test('terv nélkül két nap után vége', async () => {
+  await call('do', A.token, { t: 'set', day: 5, n: 60 }); at(6, 12); await tick(env, T); assert.equal((await state(A.token)).users[D.uid].miss.day, 5);
+  for (const d of [6, 7]) { at(d, 20); await call('do', A.token, { t: 'set', day: d, n: 60 }); await call('do', D.token, { t: 'set', day: d, n: 60 }); at(d + 1, 12); await tick(env, T); }
+  assert.equal((await state(A.token)).users[D.uid].out, 7); inbox();
+});
+test('kihívás, bökés, chat, lap', async () => {
+  at(8, 13); assert.equal((await call('do', A.token, { t: 'duel', to: D.uid, n: 40 })).s, 400); const E = await call('join', null, { name: 'Edit', color: 6, move: 2, start: 30, code: A.invite });
+  const q = await call('do', A.token, { t: 'duel', to: E.uid, n: 40 }), ref = q.events.at(-1).id; assert.equal((await call('do', A.token, { t: 'duelr', ref, ok: true })).s, 400); await call('do', E.token, { t: 'duelr', ref, ok: true });
+  await call('do', E.token, { t: 'set', day: 8, n: 31 }); const S = await state(A.token); assert.equal(S.duels[ref].st, 'on'); assert.deepEqual(K.duelScore(S, S.duels[ref]), [0, 31]); assert.equal(K.target(S.users[E.uid], 9), 31);
+  assert.equal((await call('do', A.token, { t: 'poke', to: E.uid })).s, 200); assert.equal((await call('do', A.token, { t: 'poke', to: E.uid })).s, 400);
+  const w = K.weekOf(8), h = K.hand(A.uid, w); assert.equal(new Set(h).size, 3); assert.equal((await call('do', A.token, { t: 'card', c: h[0] })).s, 200); assert.equal((await call('do', A.token, { t: 'card', c: h[1] })).s, 200); assert.equal((await call('do', A.token, { t: 'card', c: h[2] })).s, 400);
+  assert.equal(K.bingo(S.users[A.uid], 0, 8).length, 9);
+});
+test('naptár: hónapok, hetek, óraátállítás', () => {
+  assert.deepEqual([K.monthOf(73).m, K.monthOf(73).dom, K.dname(364)], [2, 15, 'december 31.']); assert.equal(K.dateOf(K.sundayOf(0)).getUTCDay(), 0); assert.equal(K.dateOf(K.weekOf(80) * 7 - 4).getUTCDay(), 1);
+  assert.deepEqual([K.clock(Date.UTC(2027, 6, 1, 21, 59)).day, K.clock(Date.UTC(2027, 6, 1, 22, 1)).day], [181, 182]);
+});
+test.after(async () => { Date.now = real; box.close(); });

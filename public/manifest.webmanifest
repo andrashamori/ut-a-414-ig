@@ -1,0 +1,18 @@
+{
+  "name": "Út a 414-ig",
+  "short_name": "414",
+  "description": "365 nap, egy kötélen. Akármi van.",
+  "lang": "hu",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f11",
+  "theme_color": "#0b0f11",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

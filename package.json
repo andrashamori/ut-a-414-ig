@@ -1,0 +1,7 @@
+{
+  "name": "ut-a-414-ig",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "wrangler dev --test-scheduled", "deploy": "wrangler deploy", "test": "node --test test/app.test.js" },
+  "devDependencies": { "http_ece": "^1.2.1", "wrangler": "^4.100.0" }
+}

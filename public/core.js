@@ -1,0 +1,112 @@
+// Közös szabályok: ezt használja a telefon és a szerver is.
+export const START = Date.UTC(2027, 0, 1), DAY = 864e5, DAYS = 365, NOON = 12;
+export const LEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+export const MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+export const MOVES = [['Fekvőtámasz', 'fekvőtámasz'], ['Felülés', 'felülés'], ['Guggolás', 'guggolás']];
+export const COLORS = [['Terrakotta', '#e5825f'], ['Homok', '#e3bd86'], ['Zsálya', '#94b99f'], ['Jég', '#93c1e6'], ['Levendula', '#b7a6ea'], ['Rózsafa', '#d994ab'], ['Tenger', '#5fa7a6'], ['Csont', '#ece5da']];
+export const BACKS = 1; // ennyiszer lehet egy évben visszakapaszkodni
+
+const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+/** Budapesti nap sorszáma (0 = január 1.), óra és perc. */
+export function clock(ts = Date.now()) {
+  const p = Object.fromEntries(fmt.formatToParts(ts).map((x) => [x.type, +x.value]));
+  return { day: Math.round((Date.UTC(p.year, p.month - 1, p.day) - START) / DAY), h: p.hour, m: p.minute, t: p.hour + p.minute / 60 };
+}
+/** Tárgyrag számhoz: 40-et, 33-at. */
+export const et = (n) => { const l = n % 10, t = Math.floor(n / 10) % 10; return n + '-' + (n % 100 === 0 ? 'at' : l === 0 ? [, 'et', 'at', 'at', 'et', 'et', 'at', 'et', 'at', 'et'][t] : [, 'et', 't', 'at', 'et', 'öt', 'ot', 'et', 'at', 'et'][l]); };
+export const dateOf = (d) => new Date(START + d * DAY);
+export const dname = (d) => MONTHS[dateOf(d).getUTCMonth()] + ' ' + dateOf(d).getUTCDate() + '.';
+export const weekOf = (d) => Math.floor((d + 4) / 7); // hétfőtől vasárnapig; január 1. péntek
+export const sundayOf = (d) => weekOf(d) * 7 + 2;
+export function monthOf(d) { let m = 0, b = 0; while (m < 11 && d >= b + LEN[m]) b += LEN[m++]; return { m, first: b, dom: d - b + 1, len: LEN[m] }; }
+export const target = (u, d) => (d < 0 ? u.start : u.start + Math.max(0, d - u.first));
+
+/** A pótlás elosztása napokra. */
+export const share = (m, days, i) => Math.floor(m / days) + (i < m % days ? 1 : 0);
+
+export function blank() { return { last: 0, users: {}, order: [], msgs: [], duels: {} }; }
+/** Eseménynapló -> állapot. Az események sorrendben, egyszer jönnek. */
+export function reduce(S, evs) {
+  for (const e of evs) {
+    if (e.id <= S.last) continue; S.last = e.id;
+    const d = e.d || {}; let u = S.users[e.uid];
+    if (e.t === 'join') {
+      if (!u) { u = S.users[e.uid] = { id: e.uid, sets: {}, ends: {}, cards: {}, pokes: [], remind: 18, max: 0, maxDay: null }; S.order.push(e.uid); }
+      Object.assign(u, { name: d.name, color: d.color, move: d.move, start: d.start, first: Math.max(0, clock(e.at).day) }); continue;
+    }
+    if (!u) continue;
+    if (e.t === 'edit') Object.assign(u, d);
+    else if (e.t === 'set') {
+      const L = u.sets[e.day] || (u.sets[e.day] = []);
+      if (e.n > 0) L.push({ n: e.n, at: e.at, id: e.id });
+      else { let i = L.length - 1; while (i >= 0 && L[i].n !== -e.n) i--; if (i >= 0) L.splice(i, 1); }
+      if (e.day >= 0) { u.max = 0; for (const k in u.sets) if (+k >= 0) for (const s of u.sets[k]) if (s.n > u.max) { u.max = s.n; u.maxDay = +k; } }
+    } else if (e.t === 'end') u.ends[e.day] = { body: d.body, mind: d.mind };
+    else if (e.t === 'miss') u.miss = { day: e.day, m: e.n };
+    else if (e.t === 'plan') u.plan = { ...d, from: e.day, m: e.n };
+    else if (e.t === 'back') { u.back = e.day; u.plan = null; }
+    else if (e.t === 'out') { u.out = e.day; u.plan = null; }
+    else if (e.t === 'card') u.cards[d.week] = { c: d.c, redraw: (u.cards[d.week]?.redraw || 0) + (u.cards[d.week] ? 1 : 0), ok: false };
+    else if (e.t === 'cardok') { if (u.cards[d.week]) u.cards[d.week].ok = true; }
+    else if (e.t === 'poke') { u.pokes.push({ to: d.to, day: e.day }); S.msgs.push({ id: e.id, uid: e.uid, t: 'poke', to: d.to, at: e.at }); }
+    else if (e.t === 'chat') S.msgs.push({ id: e.id, uid: e.uid, t: 'chat', text: d.text, at: e.at });
+    else if (e.t === 'share') S.msgs.push({ id: e.id, uid: e.uid, t: 'share', ...d, at: e.at });
+    else if (e.t === 'duel') S.duels[e.id] = { id: e.id, from: e.uid, to: d.to, n: d.n, start: e.at, until: d.until, st: 'wait' };
+    else if (e.t === 'duelr' && S.duels[d.ref] && S.duels[d.ref].to === e.uid) S.duels[d.ref].st = d.ok ? 'on' : 'no';
+  }
+  return S;
+}
+export const done = (u, d) => (u.sets[d] || []).reduce((q, s) => q + s.n, 0);
+export const complete = (u, d) => done(u, d) >= target(u, d);
+export const active = (u) => u.out == null;
+/** Mai cél a pótlással együtt. */
+export function goal(u, d) { const p = u.plan, x = p && d >= p.from && d < p.from + p.days ? share(p.m, p.days, d - p.from) : 0; return { base: target(u, d), extra: x, all: target(u, d) + x }; }
+export function streak(u, today) { let s = 0; for (let d = today - 1; d >= u.first && complete(u, d); d--) s++; return s + (today >= 0 && complete(u, today) ? 1 : 0); }
+export const hourOf = (at) => clock(at).t;
+/** Mikor érte el a napi adagot (óra), vagy null. */
+export function doneAt(u, d) { let q = 0; for (const s of u.sets[d] || []) { q += s.n; if (q >= target(u, d)) return clock(s.at).day === d ? hourOf(s.at) : 24; } return null; }
+
+/** Heti lapok. A mennyiség az aktuális adaghoz és a saját szinthez igazodik, így decemberben is teljesíthető. */
+export const CARDS = [
+  { k: 'hajnal', t: 'Hajnali negyed', lv: 'Közepes', d: (u, x) => `Egyik nap reggel 8 előtt legyen meg az adagod negyede, most ${x.quarter} darab.` },
+  { k: 'csend', t: 'Csendpróba', lv: 'Nehéz', d: () => 'Egy napi adag zene és számláló nélkül. Az app elsötétül, a végén írod be.' },
+  { k: 'egyben', t: 'Egy lélegzet', lv: 'Nehéz', d: (u, x) => `Csinálj meg egyben ${x.big} darabot.` },
+  { k: 'ora', t: 'Egy óra', lv: 'Nehéz', d: (u, x) => `Az adagod fele, ${x.half} darab, legyen meg hatvan percen belül.` },
+  { k: 'korai', t: 'Naplemente előtt', lv: 'Közepes', d: () => 'Egyik nap végezz 16 óra előtt.' },
+  { k: 'negy', t: 'Négy felvonás', lv: 'Könnyű', d: () => 'Egyik nap oszd négy külön alkalomra, legalább egy óra szünettel.' },
+];
+export function hand(uid, week) { // három lap, mindenkinek más, de mindig ugyanaz
+  let h = week * 7919 + 17; for (const c of uid) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const L = CARDS.map((_, i) => i), o = []; while (o.length < 3) { h = (h * 1103515245 + 12345) >>> 0; o.push(L.splice((h >>> 8) % L.length, 1)[0]); } return o;
+}
+export function cardInfo(u, week) { const d = Math.max(0, week * 7 - 4), t = target(u, d); return { quarter: Math.ceil(t / 4), half: Math.ceil(t / 2), big: Math.max(10, Math.round((maxBefore(u, d) || 20) * .95)) }; }
+export function maxBefore(u, day) { let m = 0; for (const k in u.sets) if (+k >= 0 && +k < day) for (const s of u.sets[k]) m = Math.max(m, s.n); return m; }
+export function cardDone(u, week, today) {
+  const c = u.cards[week]; if (!c) return false; if (c.ok) return true; const k = CARDS[c.c].k, x = cardInfo(u, week);
+  for (let d = Math.max(0, week * 7 - 4); d <= Math.min(today, week * 7 + 2); d++) {
+    const L = (u.sets[d] || []).filter((s) => clock(s.at).day === d);
+    if (k === 'hajnal' && L.filter((s) => hourOf(s.at) < 8).reduce((q, s) => q + s.n, 0) >= x.quarter) return true;
+    if (k === 'egyben' && L.some((s) => s.n >= x.big)) return true;
+    if (k === 'ora') for (const a of L) if (L.filter((s) => s.at >= a.at && s.at <= a.at + 36e5).reduce((q, s) => q + s.n, 0) >= x.half) return true;
+    if (k === 'korai') { const h = doneAt(u, d); if (h !== null && h < 16) return true; }
+    if (k === 'negy' && complete(u, d)) { let q = 0, last = 0; for (const s of L) if (s.at - last >= 36e5) { q++; last = s.at; } if (q >= 4) return true; }
+  }
+  return false;
+}
+/** Havi bingó: kilenc mező, mind magától pipálódik. */
+export function bingo(u, m, today) {
+  const a = LEN.slice(0, m).reduce((x, y) => x + y, 0), b = Math.min(today, a + LEN[m] - 1), big = Math.max(15, Math.round((maxBefore(u, a) || 25) * .9)), rec = maxBefore(u, a);
+  const any = (f) => { for (let d = a; d <= b; d++) if (f(d, (u.sets[d] || []).filter((s) => clock(s.at).day === d))) return true; return false; };
+  return [
+    ['Sorozat reggel 7 előtt', any((d, L) => L.some((s) => hourOf(s.at) < 7))],
+    [`${big} egyben`, any((d, L) => L.some((s) => s.n >= big))],
+    ['Kész délig', any((d) => { const h = doneAt(u, d); return h !== null && h < 12; })],
+    ['Kész 22 óra után', any((d) => { const h = doneAt(u, d); return h !== null && h >= 22 && h < 24; })],
+    ['Kedv nélkül is megvolt', any((d) => u.ends[d]?.mind === 2 && complete(u, d))],
+    ['Megböktél valakit', u.pokes.some((p) => p.day >= a && p.day <= b)],
+    ['Három sorozatból kész', any((d, L) => L.length > 0 && L.length <= 3 && complete(u, d))],
+    ['Hét nap egyben', any((d) => d - a >= 6 && [0, 1, 2, 3, 4, 5, 6].every((i) => complete(u, d - i)))],
+    ['Új egyéni rekord', any((d, L) => rec > 0 && L.some((s) => s.n > rec))],
+  ];
+}
+export function duelScore(S, D) { const f = (u) => { let m = 0; if (u) for (const k in u.sets) for (const s of u.sets[k]) if (s.at >= D.start && +k <= D.until) m = Math.max(m, s.n); return m; }; return [f(S.users[D.from]), f(S.users[D.to])]; }
