@@ -104,6 +104,16 @@ test('díjak: a Regényíró csak tényleg hosszú üzenetért jár, és mindenk
   }).length;
   assert.equal(kap(60), 0); assert.equal(kap(199), 0); assert.ok(kap(250) > 0);
 });
+test('díjak: a Kerek perec ritka, és egy díjat egyszerre csak egy ember kap', () => {
+  const A = Array.from({ length: 365 }, (_, d) => d).filter((d) => K.camp(d)?.style === 'dijak'), U = ['a', 'b', 'c', 'e'], kap = (sorozatok) => A.map((d) => {
+    let id = 0; const a = d - 6, E = U.map((u) => ({ id: ++id, uid: u, t: 'join', at: K.START, d: { name: u, color: 0, move: 0, start: 50 } }));
+    for (let q = a; q <= d; q++) for (const u of U) sorozatok(50 + q).forEach((n, i) => E.push({ id: ++id, uid: u, t: 'set', day: q, n, at: K.START + q * K.DAY + 36e5 * 14 + i * 6e5 }));
+    const S = K.reduce(K.blank(), E), W = dijak({ S, a, z: d, d, num: String, hm: String, P: U.map((u) => ({ v: S.users[u], was: 0, o: { sum: 700, sets: 7, max: 20, first: 15, early: 15, earlyDay: a, hard: [] } })) }).map((x) => x[1][0]);
+    return W.filter((x) => x === 'Kerek perec').length;
+  });
+  const tizes = (n) => { const o = []; for (; n >= 10; n -= 10) o.push(10); if (n) o.push(n); return o; }, fel = (n) => Array(Math.ceil(n / 10)).fill(10);
+  assert.equal(Math.max(...kap(tizes)), 0); assert.equal(Math.max(...kap(fel)), 1);
+});
 test('elveszett kulcs: a csapattárs egyszer használható kódot kér, és ő újra bejut', async () => {
   const q = await call('do', A.token, { t: 'kod', to: C.uid }); assert.match(q.kod, /^[A-Z2-9]{8}$/); assert.ok(inbox().some((x) => x.who === 'C' && /belépőkód/.test(x.title)));
   const n = await call('relog', null, { code: q.kod.toLowerCase() }); assert.equal(n.uid, C.uid); assert.equal((await call('events', C.token)).s, 401); assert.equal((await call('events', n.token)).s, 200); assert.equal((await call('relog', null, { code: q.kod })).s, 401); C.token = n.token; await call('sub', C.token, sub('C')); inbox();

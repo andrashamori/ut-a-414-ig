@@ -33,7 +33,7 @@ export function dijak({ S, a, z, d, P, num, hm }) {
     ['Hétfőgyilkos', (p) => (napon(p, 1)?.[1] < 12 ? 25 - napon(p, 1)[1] : 0), (p) => `hétfőn ${hm(napon(p, 1)[1])}-kor már kész volt`, R.szorzo],
     ['Péntek esti hős', (p) => min(db(p, (s) => K.dateOf(s.d).getUTCDay() === 5 && s.h >= 18), 3), (p) => `${db(p, (s) => K.dateOf(s.d).getUTCDay() === 5 && s.h >= 18)} sorozat péntek este`, R.csillag],
     ['Svájci bicska', (p) => { const n = new Set(L(p).map((s) => s.m)).size; return n > 1 ? n : 0; }, (p) => `${new Set(L(p).map((s) => s.m)).size} féle gyakorlat egy hét alatt`, R.szet],
-    ['Kerek perec', (p) => { const n = db(p, (s) => s.n % 10 === 0); return n >= 6 && n >= L(p).length * .7 ? n : 0; }, (p) => `${db(p, (s) => s.n % 10 === 0)} sorozat pont kerek számmal`, R.kor],
+    ['Kerek perec', (p) => (teljes(p).length === N.length && L(p).length >= 7 && L(p).every((s) => s.n % 10 === 0) ? L(p).length : 0), () => 'egész héten csak kerek számok, mindig felfelé kerekítve', R.kor], // ritka: a napi adag vége szinte sosem kerek
     ['Másolópapír', (p) => { const k = klon(p); return k[1] >= 6 && k[1] >= L(p).length * .5 ? k[1] : 0; }, (p) => `${klon(p)[1]} sorozat, mind ${klon(p)[0]} ismétlés`, R.ketto],
     ['Regényíró', (p) => min(regeny(p), 200), (p) => `${regeny(p)} karakter egyetlen üzenetben`, R.buborek],
     ['Patikamérleg', (p) => min(pont(p), 6), (p) => `${pont(p)} napon pontosan annyi, amennyi kellett`, R.cel],

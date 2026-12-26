@@ -983,7 +983,7 @@ Péntek esti hős|Friday night hero
 Svájci bicska|Swiss army knife
 # féle gyakorlat egy hét alatt|$1 different exercises in a week
 Kerek perec|Round numbers
-# sorozat pont kerek számmal|$1 sets on a round number
+egész héten csak kerek számok, mindig felfelé kerekítve|only round numbers all week, always rounded up
 Patikamérleg|To the gram
 # napon pontosan annyi, amennyi kellett|exactly the target, on $1 days
 Nincs pihenő|No rest
