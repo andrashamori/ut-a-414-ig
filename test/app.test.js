@@ -82,6 +82,11 @@ test('ha valaki abbahagyja, a közös levelek akkor is kinyílnak a többieknek'
   assert.equal(K.unlocked(S, 'a', 13, 14), false); assert.equal(K.unlocked(S, 'a', 13, 20), true); // egy hétig vár rá
   assert.equal(K.unlocked(S, 'a', 27, 27), true); assert.equal(K.unlocked(S, 'b', 27, 40), false); // aztán már nem, de neki zárva marad
 });
+test('chat fordítása: egyszer fordít, aztán a mentettet adja', async () => {
+  let hivas = 0; env.AI = { run: async (m, o) => { hivas++; if (m.includes('gemma')) throw new Error('elfogyott'); assert.match(o.messages[0].content, /English/); return { response: ' No matter what. ' }; } };
+  await call('do', A.token, { t: 'chat', text: 'Akármi van.' }); const id = sq.prepare("SELECT max(id) i FROM events WHERE t='chat'").get().i;
+  assert.equal((await call('tr', A.token, { id, lang: 'en' })).text, 'No matter what.'); assert.equal(hivas, 2); assert.equal((await call('tr', A.token, { id, lang: 'en' })).text, 'No matter what.'); assert.equal(hivas, 2); inbox();
+});
 test('elveszett kulcs: a csapattárs egyszer használható kódot kér, és ő újra bejut', async () => {
   const q = await call('do', A.token, { t: 'kod', to: C.uid }); assert.match(q.kod, /^[A-Z2-9]{8}$/); assert.ok(inbox().some((x) => x.who === 'C' && /belépőkód/.test(x.title)));
   const n = await call('relog', null, { code: q.kod.toLowerCase() }); assert.equal(n.uid, C.uid); assert.equal((await call('events', C.token)).s, 401); assert.equal((await call('events', n.token)).s, 200); assert.equal((await call('relog', null, { code: q.kod })).s, 401); C.token = n.token; await call('sub', C.token, sub('C')); inbox();

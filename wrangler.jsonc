@@ -6,6 +6,8 @@
   "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   // Az adatbázist az első telepítés magától létrehozza.
   "d1_databases": [{ "binding": "DB", "database_name": "ut-a-414-ig" }],
+  // A chat fordításához. Ingyenes, napi kerettel.
+  "ai": { "binding": "AI" },
   "triggers": { "crons": ["*/15 * * * *"] },
   // Ebből tudja a telefon, hogy új változat van kint, és magától újratölt.
   "version_metadata": { "binding": "VER" },

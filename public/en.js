@@ -954,6 +954,61 @@ Munkabírás|Work rate
 # ismétlés egy hét alatt|$1 reps in one week
 Csendes erő|Quiet strength
 # sorozat, szó nélkül|$1 sets, no fuss
+Letöltés|Download
+Tedd ki a telefonodra. Fél perc az egész.|Put it on your phone. It takes half a minute.
+Három koppintás|Three taps
+Így kerül ki a telefonodra|This puts it on your phone
+A webcím mellett, bal oldalt.|Next to the web address, on the left.
+A webcím mellett, jobb oldalt. Utána: Megosztás.|Next to the web address, on the right. Then: Share.
+A böngésző menüjében van.|It's in the browser menu.
+Középen, a képernyő alján.|In the middle, at the bottom of the screen.
+Görgess le a listában. Ha nem látod, koppints a Továbbiak gombra.|Scroll down the list. If you don't see it, tap More.
+Hozzáadás|Add
+Kész. Nyisd meg az új ikonról.|Done. Open it from the new icon.
+Meghívókód, ha kérné:|Invite code, if it asks:
+Fordítás|Translate
+Fordítom…|Translating…
+Nincs kapcsolat. Próbáld újra.|No connection. Try again.
+Most nem sikerült lefordítani. Próbáld később.|Couldn't translate it now. Try later.
+# üzenettel hajtotta a többieket|drove the others on with $1 messages
+Éjszakai műszak|Night shift
+# sorozat este tíz után|$1 sets after 10 pm
+Kávé helyett|Instead of coffee
+# sorozat reggel kilenc előtt|$1 sets before 9 am
+Ebédszünet|Lunch break
+# sorozat ebédidőben|$1 sets at lunchtime
+Hétvégén sincs szünet|No days off
+# ismétlés szombaton és vasárnap|$1 reps on Saturday and Sunday
+Hétfőgyilkos|Monday slayer
+hétfőn *-kor már kész volt|done by $1 on Monday
+Péntek esti hős|Friday night hero
+# sorozat péntek este|$1 sets on Friday night
+Svájci bicska|Swiss army knife
+# féle gyakorlat egy hét alatt|$1 different exercises in a week
+Kerek perec|Round numbers
+# sorozat pont kerek számmal|$1 sets on a round number
+Fura számok|Odd numbers
+# sorozat, ami nem osztható öttel|$1 sets that don't divide by five
+Patikamérleg|To the gram
+# napon pontosan annyi, amennyi kellett|exactly the target, on $1 days
+Nincs pihenő|No rest
+két sorozat között # perc|$1 min between two sets
+Visszajött érte|Came back for it
+# óra szünet után is folytatta|carried on after a $1-hour break
+Egész napos műszak|All-day shift
+# óra telt el az első és az utolsó között|$1 hours between the first set and the last
+Másolópapír|Copy paste
+# sorozat, mind # ismétlés|$1 sets of exactly $2 reps
+Rekorder|Record breaker
+a régi rekordja # volt, most #|the old record was $1, now it's $2
+Könnyű kézzel|Light touch
+# napon simán ment fejben|easy on the mind on $1 days
+Bökdöső|The nudger
+# bökés a többieknek|$1 nudges to the others
+Regényíró|Novelist
+# betű egyetlen üzenetben|$1 characters in one message
+Páros lábbal|Even steven
+# sorozat, csupa páros szám|$1 sets, all even numbers
 `;
 const HO = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'], MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], mo = (h) => MO[HO.indexOf(h.toLowerCase())];
 const EX = new Map(), PT = []; for (const l of T.split('\n')) { const i = l.indexOf('|'); if (i < 1) continue; const h = l.slice(0, i), e = l.slice(i + 1); if (!/[*#]/.test(h)) EX.set(h, e); else PT.push([new RegExp('^' + h.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '(.+?)').replace(/#/g, '(\\d[\\d\\u00a0 ]*)(?:-[a-záéíóöőúüű]+)?') + '$'), e, h.replace(/[*#]/g, '').length]); } PT.sort((a, b) => b[2] - a[2]);
