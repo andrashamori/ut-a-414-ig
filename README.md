@@ -22,10 +22,10 @@ Ha a repó `main` ága változik, a Cloudflare pár percen belül magától kite
 
 ## Szabályok
 
+- A gyakorlat dönti el a rajtot: fekvőtámasz és guggolás 50, felülés 70. Onnan naponta eggyel több.
 - Az előző napot másnap délig lehet beírni, utána lezárul.
-- Az első kihagyott nap után elszakad a kötél, de van egy visszaút: 3, 5 vagy 7 nap alatt kell pótolni. Két napod van elindulni. Egy évben egyszer jár (`BACKS` a `public/core.js`-ben).
-- Ha a visszaút közben is kimarad egy nap, vagy később még egy, vége.
-- Sérülésnél másik gyakorlat is ér, ugyanannyi darabbal.
+- Nincs kiesés. Kihagyott napnál elszakad a kötél, utána 3, 5 vagy 7 napos visszaúton lehet visszajönni, akár többször is. Aki közben is kihagy egy napot, elölről kezdi.
+- Sérülésnél a beírásnál lehet gyakorlatot váltani. Ugyanannyi darab kell, a statisztikában külön látszik, a rekordba nem számít.
 
 ## Mi hol van
 
@@ -33,7 +33,8 @@ Ha a repó `main` ága változik, a Cloudflare pár percen belül magától kite
 |---|---|
 | `public/core.js` | szabályok, próbák, bingó, színek |
 | `public/app.js` | képernyők és szövegek |
-| `public/scenes.js` | hegy, tájak, napi kép |
+| `public/scenes.js` | hegy, tájak, állomások rajzai és nevei, napi kép |
+| `public/map.js` | a térkép mozgatása és nagyítása |
 | `public/style.css` | kinézet |
 | `src/worker.js` | szerver, értesítések időzítése és szövege |
 | `src/push.js` | értesítések titkosítása |

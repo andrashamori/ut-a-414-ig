@@ -45,27 +45,28 @@ test('sorozat, javítás, a többiek értesítése', async () => {
 test('esti emlékeztető csak annak megy, aki nem végzett, és csak egyszer', async () => {
   at(0, 18, 0); await tick(env, T); await tick(env, T); let m = inbox(); assert.deepEqual(m.map((x) => x.who).sort(), ['C', 'D']); at(0, 21, 15); await tick(env, T); assert.equal(inbox().length, 2);
 });
-test('kiesés, visszaút, visszatérés', async () => {
+test('elszakadás, visszaút, visszatérés', async () => {
   at(0, 22); await call('do', D.token, { t: 'set', day: 0, n: 50 }); await call('do', C.token, { t: 'set', day: 0, n: 40 }); inbox();
   at(1, 9); await call('do', C.token, { t: 'set', day: 0, n: 10 }); at(1, 12); await tick(env, T); let S = await state(A.token);
   assert.deepEqual(S.users[C.uid].miss, { day: 0, m: 20 }); assert.equal((await call('do', C.token, { t: 'set', day: 0, n: 20 })).s, 400);
   assert.equal((await call('do', C.token, { t: 'plan', days: 3, slot: 6, place: 'konyha' })).s, 200);
   for (let d = 1; d <= 3; d++) { at(d, 20); await call('do', A.token, { t: 'set', day: d, n: 50 + d }); await call('do', D.token, { t: 'set', day: d, n: 50 + d }); await call('do', C.token, { t: 'set', day: d, n: 70 + d + K.share(20, 3, d - 1) }); at(d + 1, 12); await tick(env, T); }
-  S = await state(A.token); assert.equal(S.users[C.uid].back, 3); assert.equal(S.users[C.uid].out, undefined); inbox();
+  S = await state(A.token); assert.equal(S.users[C.uid].backs, 1); assert.equal(S.users[C.uid].miss, null); inbox();
 });
-test('második kihagyásnál nincs több út', async () => {
-  for (const x of [A, D]) await call('do', x.token, { t: 'set', day: 4, n: 60 }); at(5, 12); await tick(env, T); let S = await state(A.token);
-  assert.equal(S.users[C.uid].out, 4); assert.equal(K.active(S.users[C.uid]), false); assert.equal(K.active(S.users[A.uid]), true); assert.ok(inbox().some((x) => /kiesett/.test(x.title)));
+test('nincs kiesés: többször is elszakadhat, és mindig van visszaút', async () => {
+  for (const x of [A, D]) await call('do', x.token, { t: 'set', day: 4, n: 60 }); at(5, 12); await tick(env, T); let u = (await state(A.token)).users[C.uid];
+  assert.equal(K.active(u), false); assert.equal(u.breaks, 2); assert.ok(inbox().some((x) => /elszakadt/.test(x.title)));
+  await call('do', A.token, { t: 'set', day: 5, n: 60 }); at(6, 12); await tick(env, T); u = (await state(A.token)).users[C.uid]; assert.equal(u.breaks, 2); assert.equal(u.miss.day, 5); inbox();
+  assert.equal((await call('do', C.token, { t: 'plan', days: 3, slot: 6, place: 'konyha' })).s, 200); assert.equal(K.active((await state(A.token)).users[C.uid]), true); assert.equal((await call('do', C.token, { t: 'plan', days: 3, slot: 6, place: 'konyha' })).s, 400);
+  for (const d of [6, 7, 8]) { at(d, 20); await call('do', C.token, { t: 'set', day: d, n: 70 + d }); at(d + 1, 12); await tick(env, T); } u = (await state(A.token)).users[C.uid]; assert.equal(u.miss.m, 75); assert.equal(u.plan, null); inbox();
 });
-test('terv nélkül két nap után vége', async () => {
-  await call('do', A.token, { t: 'set', day: 5, n: 60 }); at(6, 12); await tick(env, T); assert.equal((await state(A.token)).users[D.uid].miss.day, 5);
-  for (const d of [6, 7]) { at(d, 20); await call('do', A.token, { t: 'set', day: d, n: 60 }); await call('do', D.token, { t: 'set', day: d, n: 60 }); at(d + 1, 12); await tick(env, T); }
-  assert.equal((await state(A.token)).users[D.uid].out, 7); inbox();
+test('cseregyakorlat beleszámít, de a rekordba nem', async () => {
+  at(8, 12, 5); const b = (await state(A.token)).users[A.uid]; await call('do', A.token, { t: 'set', day: 8, n: 200, m: 2 }); const u = (await state(A.token)).users[A.uid]; assert.equal(K.done(u, 8), K.done(b, 8) + 200); assert.equal(u.max, b.max); assert.equal(u.sets[8].at(-1).m, 2); assert.equal((await call('do', A.token, { t: 'set', day: 8, n: 5, m: 9 })).s, 400); inbox();
 });
 test('kihívás, bökés, chat, lap', async () => {
-  at(8, 13); assert.equal((await call('do', A.token, { t: 'duel', to: D.uid, n: 40 })).s, 400); const E = await call('join', null, { name: 'Edit', color: 6, move: 2, start: 30, code: A.invite });
+  at(8, 13); const E = await call('join', null, { name: 'Edit', color: 6, move: 2, code: A.invite });
   const q = await call('do', A.token, { t: 'duel', to: E.uid, n: 40 }), ref = q.events.at(-1).id; assert.equal((await call('do', A.token, { t: 'duelr', ref, ok: true })).s, 400); await call('do', E.token, { t: 'duelr', ref, ok: true });
-  await call('do', E.token, { t: 'set', day: 8, n: 31 }); const S = await state(A.token); assert.equal(S.duels[ref].st, 'on'); assert.deepEqual(K.duelScore(S, S.duels[ref]), [0, 31]); assert.equal(K.target(S.users[E.uid], 9), 31);
+  await call('do', E.token, { t: 'set', day: 8, n: 31 }); const S = await state(A.token); assert.equal(S.duels[ref].st, 'on'); assert.deepEqual(K.duelScore(S, S.duels[ref]), [0, 31]); assert.equal(K.target(S.users[E.uid], 9), 51);
   assert.equal((await call('do', A.token, { t: 'poke', to: E.uid })).s, 200); assert.equal((await call('do', A.token, { t: 'poke', to: E.uid })).s, 400);
   const w = K.weekOf(8), h = K.hand(A.uid, w); assert.equal(new Set(h).size, 3); assert.equal((await call('do', A.token, { t: 'card', c: h[0] })).s, 200); assert.equal((await call('do', A.token, { t: 'card', c: h[1] })).s, 200); assert.equal((await call('do', A.token, { t: 'card', c: h[2] })).s, 400);
   assert.equal(K.bingo(S.users[A.uid], 0, 8).length, 9);

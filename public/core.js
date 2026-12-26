@@ -2,9 +2,9 @@
 export const START = Date.UTC(2027, 0, 1), DAY = 864e5, DAYS = 365, NOON = 12;
 export const LEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 export const MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
-export const MOVES = [['Fekvőtámasz', 'fekvőtámasz'], ['Felülés', 'felülés'], ['Guggolás', 'guggolás']];
-export const COLORS = [['Terrakotta', '#e5825f'], ['Homok', '#e3bd86'], ['Zsálya', '#94b99f'], ['Jég', '#93c1e6'], ['Levendula', '#b7a6ea'], ['Rózsafa', '#d994ab'], ['Tenger', '#5fa7a6'], ['Csont', '#ece5da']];
-export const BACKS = 1; // ennyiszer lehet egy évben visszakapaszkodni
+export const MOVES = [['Fekvőtámasz', 'fekvőtámasz', 50], ['Felülés', 'felülés', 70], ['Guggolás', 'guggolás', 50], ['Kitörés', 'kitörés', 50], ['Csípőemelés', 'csípőemelés', 50], ['Térdelő fekvőtámasz', 'térdelő fekvőtámasz', 50]]; // a szám a január 1-i adag
+export const MAIN = 3; // ennyi közül lehet belépéskor választani, a többi csere sérülésnél
+export const COLORS = [['Korall', '#ff6b57'], ['Narancs', '#ff8a3c'], ['Borostyán', '#ffb02e'], ['Nap', '#ffd84d'], ['Citrom', '#e6f04a'], ['Lime', '#b4ee3f'], ['Smaragd', '#3ddc84'], ['Menta', '#5cf0b8'], ['Türkiz', '#22d3c5'], ['Lagúna', '#2cc9f0'], ['Égbolt', '#5cb6ff'], ['Kobalt', '#5b8cff'], ['Indigó', '#8088ff'], ['Ibolya', '#a57bff'], ['Orchidea', '#cf72ff'], ['Fukszia', '#f45de0'], ['Pink', '#ff5fae'], ['Málna', '#ff5580'], ['Barack', '#ffb199'], ['Rózsa', '#ffa3c7'], ['Levendula', '#c9b6ff'], ['Jég', '#b5e3ff'], ['Pisztácia', '#c8eeb0'], ['Hó', '#f4f1ea']];
 
 const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
 /** Budapesti nap sorszáma (0 = január 1.), óra és perc. */
@@ -31,21 +31,20 @@ export function reduce(S, evs) {
     if (e.id <= S.last) continue; S.last = e.id;
     const d = e.d || {}; let u = S.users[e.uid];
     if (e.t === 'join') {
-      if (!u) { u = S.users[e.uid] = { id: e.uid, sets: {}, ends: {}, cards: {}, pokes: [], remind: 18, max: 0, maxDay: null }; S.order.push(e.uid); }
+      if (!u) { u = S.users[e.uid] = { id: e.uid, sets: {}, ends: {}, cards: {}, pokes: [], remind: 18, max: 0, maxDay: null, breaks: 0, backs: 0 }; S.order.push(e.uid); }
       Object.assign(u, { name: d.name, color: d.color, move: d.move, start: d.start, first: Math.max(0, clock(e.at).day) }); continue;
     }
     if (!u) continue;
     if (e.t === 'edit') Object.assign(u, d);
     else if (e.t === 'set') {
       const L = u.sets[e.day] || (u.sets[e.day] = []);
-      if (e.n > 0) L.push({ n: e.n, at: e.at, id: e.id });
+      if (e.n > 0) L.push({ n: e.n, at: e.at, id: e.id, m: d.m ?? u.move });
       else { let i = L.length - 1; while (i >= 0 && L[i].n !== -e.n) i--; if (i >= 0) L.splice(i, 1); }
-      if (e.day >= 0) { u.max = 0; for (const k in u.sets) if (+k >= 0) for (const s of u.sets[k]) if (s.n > u.max) { u.max = s.n; u.maxDay = +k; } }
+      if (e.day >= 0) { u.max = 0; for (const k in u.sets) if (+k >= 0) for (const s of u.sets[k]) if (s.n > u.max && s.m === u.move) { u.max = s.n; u.maxDay = +k; } }
     } else if (e.t === 'end') u.ends[e.day] = { body: d.body, mind: d.mind };
-    else if (e.t === 'miss') u.miss = { day: e.day, m: e.n };
+    else if (e.t === 'miss') { if (!u.miss || u.plan) u.breaks++; u.miss = { day: e.day, m: e.n }; u.plan = null; }
     else if (e.t === 'plan') u.plan = { ...d, from: e.day, m: e.n };
-    else if (e.t === 'back') { u.back = e.day; u.plan = null; }
-    else if (e.t === 'out') { u.out = e.day; u.plan = null; }
+    else if (e.t === 'back') { u.backs++; u.miss = null; u.plan = null; }
     else if (e.t === 'card') u.cards[d.week] = { c: d.c, redraw: (u.cards[d.week]?.redraw || 0) + (u.cards[d.week] ? 1 : 0), ok: false };
     else if (e.t === 'cardok') { if (u.cards[d.week]) u.cards[d.week].ok = true; }
     else if (e.t === 'poke') { u.pokes.push({ to: d.to, day: e.day }); S.msgs.push({ id: e.id, uid: e.uid, t: 'poke', to: d.to, at: e.at }); }
@@ -58,7 +57,8 @@ export function reduce(S, evs) {
 }
 export const done = (u, d) => (u.sets[d] || []).reduce((q, s) => q + s.n, 0);
 export const complete = (u, d) => done(u, d) >= target(u, d);
-export const active = (u) => u.out == null;
+export const active = (u) => !u.miss || !!u.plan; // elszakadt, amíg el nem indul visszafelé
+export function longest(u, today) { let b = 0, s = 0; for (let d = u.first; d <= today; d++) { if (complete(u, d)) b = Math.max(b, ++s); else if (d < today) s = 0; } return b; }
 /** Mai cél a pótlással együtt. */
 export function goal(u, d) { const p = u.plan, x = p && d >= p.from && d < p.from + p.days ? share(p.m, p.days, d - p.from) : 0; return { base: target(u, d), extra: x, all: target(u, d) + x }; }
 export function streak(u, today) { let s = 0; for (let d = today - 1; d >= u.first && complete(u, d); d--) s++; return s + (today >= 0 && complete(u, today) ? 1 : 0); }
@@ -109,4 +109,4 @@ export function bingo(u, m, today) {
     ['Új egyéni rekord', any((d, L) => rec > 0 && L.some((s) => s.n > rec))],
   ];
 }
-export function duelScore(S, D) { const f = (u) => { let m = 0; if (u) for (const k in u.sets) for (const s of u.sets[k]) if (s.at >= D.start && +k <= D.until) m = Math.max(m, s.n); return m; }; return [f(S.users[D.from]), f(S.users[D.to])]; }
+export function duelScore(S, D) { const f = (u) => { let m = 0; if (u) for (const k in u.sets) for (const s of u.sets[k]) if (s.at >= D.start && +k <= D.until && s.m === u.move) m = Math.max(m, s.n); return m; }; return [f(S.users[D.from]), f(S.users[D.to])]; }
