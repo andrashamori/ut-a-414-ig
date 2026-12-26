@@ -75,6 +75,13 @@ test('levelek: havonta egy személyes, a közös csak akkor nyílik, ha mindenki
   assert.equal(K.camp(6).own, false); assert.equal(K.unlocked(S, 'a', 6, 6), false); K.reduce(S, [ev(4, 'b', 'set', { day: 6, n: 56 })]); assert.equal(K.unlocked(S, 'a', 6, 6), true);
   assert.equal(K.camp(20).own, true); K.reduce(S, [ev(5, 'a', 'set', { day: 20, n: 70 })]); assert.equal(K.unlocked(S, 'a', 20, 20), true); assert.equal(K.unlocked(S, 'b', 20, 20), false);
 });
+test('ha valaki abbahagyja, a közös levelek akkor is kinyílnak a többieknek', () => {
+  const ev = (id, uid, t, o) => ({ id, uid, t, at: K.START + 36e5 * 10, ...o }), S = K.reduce(K.blank(), [ev(1, 'a', 'join', { d: { name: 'A', color: 0, move: 0, start: 50 } }), ev(2, 'b', 'join', { d: { name: 'B', color: 1, move: 1, start: 50 } })]); let id = 2;
+  for (let d = 0; d < 40; d++) K.reduce(S, [ev(++id, 'a', 'set', { day: d, n: 50 + d })]); for (let d = 0; d < 12; d++) K.reduce(S, [ev(++id, 'b', 'set', { day: d, n: 50 + d })]);
+  const k = [13, 27, 30].filter((d) => K.camp(d) && !K.camp(d).own); assert.ok(k.length === 3);
+  assert.equal(K.unlocked(S, 'a', 13, 14), false); assert.equal(K.unlocked(S, 'a', 13, 20), true); // egy hétig vár rá
+  assert.equal(K.unlocked(S, 'a', 27, 27), true); assert.equal(K.unlocked(S, 'b', 27, 40), false); // aztán már nem, de neki zárva marad
+});
 test('elveszett kulcs: a csapattárs egyszer használható kódot kér, és ő újra bejut', async () => {
   const q = await call('do', A.token, { t: 'kod', to: C.uid }); assert.match(q.kod, /^[A-Z2-9]{8}$/); assert.ok(inbox().some((x) => x.who === 'C' && /belépőkód/.test(x.title)));
   const n = await call('relog', null, { code: q.kod.toLowerCase() }); assert.equal(n.uid, C.uid); assert.equal((await call('events', C.token)).s, 401); assert.equal((await call('events', n.token)).s, 200); assert.equal((await call('relog', null, { code: q.kod })).s, 401); C.token = n.token; await call('sub', C.token, sub('C')); inbox();

@@ -1,0 +1,9 @@
+import { readFileSync as r } from 'node:fs';
+// szövegdarabok kigyűjtése: a sablonok ${...} részei helyén ¤ áll
+function lits(s){const out=[];let i=0;const n=s.length;function str(q){let o='';i++;while(i<n){const c=s[i];if(c==='\\'){o+=s[i+1];i+=2;continue}if(c===q){i++;return o}if(q==='`'&&c==='$'&&s[i+1]==='{'){i+=2;code('}');o+='¤';continue}o+=c;i++}return o}
+function code(end){let d=0,prev='';while(i<n){const c=s[i];if(end&&c==='}'&&d===0){i++;return}if(c==='{')d++;if(c==='}')d--;if(c==='/'&&s[i+1]==='/'){while(i<n&&s[i]!=='\n')i++;continue}if(c==='/'&&s[i+1]==='*'){i=s.indexOf('*/',i)+2;continue}if(c==='/'&&/[(,=:[!&|?{};\n]\s*$/.test(s.slice(Math.max(0,i-3),i))){i++;let k=0;while(i<n&&(s[i]!=='/'||k)){if(s[i]==='\\')i++;else if(s[i]==='[')k=1;else if(s[i]===']')k=0;i++}i++;continue}if(c==="'"||c==='"'||c==='`'){const o=str(c);out.push(o);continue}i++}}
+code();return out}
+const S=new Set();for(const f of process.argv.slice(2)){for(const l of lits(r(f,'utf8'))){const at=[...l.matchAll(/(?:aria-label|placeholder)="([^"]+)"/g)].map(m=>m[1]);for(const p of [...at,...l.replace(/<[^>]*>/g,'\u0001').split('\u0001')]){const t=p.trim();if(!/[a-záéíóöőúüű]{2}/i.test(t))continue;if(/[<>{};=]|^[a-z][a-zA-Z0-9_.\-|]*$|px|^#|^\.|^\/|var\(|rgba|^M-?\d|^https?|^[A-Z][A-Z ]+ |gradient|%/.test(t)&&!/[áéíóöőúüű]/i.test(t))continue;S.add(t)}}}
+console.log([...S].join('\n'));
+// Ha en.js is elérhető: melyik szöveg maradna angolul is magyarul (felugró üzenetek, hibák, értesítések is)?
+if (process.env.ANGOL) { const { en } = await import('../public/en.js'); console.log('----- fordítás nélkül:'); for (const x of S) { if (!/[áéíóöőúüű]/i.test(x) && !/\b(van|nem|egy|nap|meg|csak)\b/.test(x)) continue; const v = ['5', 'Dani', '5-et', 'Az erdő'].map((q) => en(x.replaceAll('¤', q))); if (v.every((y) => /[áíóöőúüű]|\b(van|nem|egy|nap|csak)\b/i.test(y.replace(/Az erdő|Kékes/g, '')))) console.log(x); } }

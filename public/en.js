@@ -354,7 +354,7 @@ Lezárt levél, csak neked|Sealed letter, just for you
 Lezárt csapatkártya|Sealed team card
 Lezárt közös levél|Sealed team letter
 Az a nap nem lett meg. Akkor nyílik ki, ha végigmész a visszaúton.|You missed that day. It opens once you finish the way back.
-* még nem ért ide. Akkor nyílik ki, ha visszaér.|$1 not here yet. It opens once they're back.
+* még nem ért ide. Akkor nyílik ki, ha visszaér, de legkésőbb egy hét múlva.|$1 not here yet. It opens once they're back, or in a week at the latest.
 Akkor nyílik ki, ha aznap megvan a # darabod.|Opens if you do your $1 reps that day.
 Akkor nyílik ki, ha ma megvan a # darabod.|Opens if you do your $1 reps today.
 Akkor nyílik ki, ha aznap mindenki megcsinálta.|Opens if everyone does theirs that day.
@@ -470,7 +470,7 @@ December 31-én # lesz. Naponta csak egyetlen darab a különbség.|It will be $
 Minden sorozatot rögtön beírok.|I log every set right away.
 Így számít a rekordba, a párbajba és a próbákba is. Két koppintás.|That's how it counts for records, duels and trials. Two taps.
 A csapat számít rám.|The team counts on me.
-Egy kötélen vagytok. Aki végzett, az látja, ki van még úton.|You're on one rope. Whoever is done sees who is still on the way.
+Egy kötélen vagytok. Akkor tart, ha te is megcsinálod.|You're on one rope. It holds if you do your part.
 Ha kihagyok egy napot, elszakad.|If I miss a day, it snaps.
 Nincs kihagyott nap. Valódi sérülésnél másik gyakorlat is ér, ugyanannyi darabbal.|No missed days. If you're truly injured, another exercise counts too, with the same number of reps.
 Vissza a kötélre|Back on the rope
@@ -478,7 +478,7 @@ A belépőkulcsod vagy a kapott egyszeri kód kell hozzá|You need your login ke
 Belépek|Log in
 Vissza|Back
 Koppints erre a jelre|Tap this symbol
-Ez a Megosztás. A Safari alsó sávjában van. Ha nem látod, előbb a három pontra koppints.|That's Share, in Safari's bottom bar. If you don't see it, tap the three dots first.
+A Safari alsó sávjában van. Ha nem látod, előbb a három pontra koppints.|It's in Safari's bottom bar. If you don't see it, tap the three dots first.
 Főképernyőhöz adás|Add to Home Screen
 Görgess lejjebb a listában. A „Megnyitás webappként” maradjon bekapcsolva.|Scroll down in the list. Leave “Open as Web App” turned on.
 Nyisd meg az új ikonról|Open it from the new icon
@@ -499,8 +499,13 @@ Tedd ki a kezdőképernyőre|Add it to your Home Screen
 A meghívókódod:|Your invite code:
 . Jegyezd meg, ha az új ikon kérné.|. Remember it in case the new icon asks.
 Telepítem|Install
-Itt folytatom, értesítés nélkül|Continue here, without notifications
-Itt folytatom a böngészőben|Continue in the browser
+Nem sikerül? Folytatás a böngészőben|Not working? Continue in the browser
+Kint van.|It's on your phone.
+Zárd be ezt az oldalt, és nyisd meg az új ikonról:|Close this page and open it from the new icon:
+Egy koppintás, és kint van a telefonodon.|One tap and it's on your phone.
+Egy pillanat…|One moment…
+Nem jön fel semmi? Mutasd a lépéseket|Nothing happens? Show me the steps
+Itt lent kezdd|Start down here
 Meghívókód|Invite code
 Én indítom a csapatot|I'm starting the team
 Kötélre lépek|Join the rope
@@ -534,9 +539,8 @@ Fél perced mindig van.|You always have 30 seconds.
 A csillag a te vállalásod.|The star is your pledge.
 Te erre tettél ígéretet:|You promised:
 . Ha megsérülsz, a napi beírásnál átválthatsz másikra. A darabszám marad, és a statisztikában látszik.|. If you get injured, you can switch when logging. The number stays the same, and it shows in your stats.
-Igen, szóljatok|Yes, remind me
-Szólhatunk?|Can we remind you?
-Ha estig nem végeztél, ha valaki megbök, vagy ha kihívnak. Naponta pár üzenet, nem több.|If you're not done by evening, if someone nudges you, or if you're challenged. A few a day, no more.
+Kapcsold be az értesítést.|Turn on notifications.
+Ha estig nem végeztél, ha valaki megbök, vagy ha kihívnak. Naponta pár üzenet, nem több. A telefon felugró kérdésénél az Engedélyezés gombra koppints.|If you're not done by evening, if someone nudges you, or if you're challenged. A few a day, no more. When your phone asks, tap Allow.
 Elfogadom|I accept
 Nincs kapcsolat|No connection
 Újra|Retry
@@ -906,6 +910,50 @@ Működik az értesítés|Notifications work
 Innentől szólunk, ha kell. Akármi van.|We'll let you know when it matters. No matter what.
 * új belépőkódot kért neked|$1 requested a new login code for you
 Ha nem te kérted tőle, szólj neki.|If you didn't ask for it, tell them.
+volt a legnagyobb sorozat, * nyomta|was the biggest set, by $1
+# ismétlés szünet nélkül|$1 reps without a break
+napon nem volt kedvünk, mégis megvolt|days we didn't feel like it and did it anyway
+sorozat jutott egy emberre naponta|sets a day per person
+ismétlés szünet nélkül, új rekord|reps without a break, new record
+Hibás válasz.|That answer isn't valid.
+Hibás időpont.|That time isn't valid.
+Ez most nem megy.|That's not possible right now.
+Nincs ilyen kihívás.|That challenge doesn't exist.
+Ismeretlen művelet.|Unknown action.
+Hibás feliratkozás.|Notification sign-up failed.
+Ismeretlen értesítési szolgáltató.|Unknown notification service.
+# nap múlva|in $1 days
+59 egy évben, tizenhárom stílusban|59 a year, in thirteen styles
+Stílusok|Styles
+Az egész év|The whole year
+A csapat heti darabszáma és a közös magasság, híres épülethez vagy hegyhez mérve.|The team's weekly reps and shared height, next to a famous building or mountain.
+Közös, évente #|Shared, $1 a year
+Személyes, évente #|Personal, $1 a year
+Mindenki kap egy díjat abból, amiben a héten ő volt az első.|Everyone gets an award for what they led that week.
+Négy kép: a legkorábbi kezdés, a legnagyobb sorozat, a legkésőbbi befejezés és a hét zárása.|Four pictures: earliest start, biggest set, latest finish and the end of the week.
+Ki melyik nap végzett. Villám, ahol valakinek semmi kedve nem volt.|Who finished on which day. A bolt where someone had zero motivation.
+Hónapzáró: közös darabszám, tagonként bontva.|End of the month: shared reps, split by member.
+Levél a heted legjobb pillanatairól.|A letter about the best moments of your week.
+Az első heted és a mostani egymás mellett.|Your first week next to this one.
+Azok a napjaid, amikor semmi kedved nem volt, mégis megvolt.|The days you had zero motivation and did it anyway.
+A 24 óra köre: melyik órában ki nyomta.|The 24-hour circle: who was at it in which hour.
+Naponta ki végzett először.|Who finished first each day.
+A legjobb mondataitok a chatből.|Your best lines from the chat.
+Ki mennyit csinált a kötelezőn felül.|How much each of you did beyond the target.
+A napi adagod emelkedése, rajta a nehéz napok.|How your daily number grew, with the hard days marked.
+közös|shared
+személyes|personal
+A mai sorozatok helyére|In place of today's sets
+Legfelül, mindig|At the top, always
+Ha negyedórája nem írtál be semmit|If you haven't logged anything for 15 minutes
+Lejjebb, minden második nap|Further down, every other day
+Lejjebb, mindig|Further down, always
+Kitartás|Persistence
+# nap megvolt a hétből|$1 days done this week
+Munkabírás|Work rate
+# ismétlés egy hét alatt|$1 reps in one week
+Csendes erő|Quiet strength
+# sorozat, szó nélkül|$1 sets, no fuss
 `;
 const HO = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'], MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], mo = (h) => MO[HO.indexOf(h.toLowerCase())];
 const EX = new Map(), PT = []; for (const l of T.split('\n')) { const i = l.indexOf('|'); if (i < 1) continue; const h = l.slice(0, i), e = l.slice(i + 1); if (!/[*#]/.test(h)) EX.set(h, e); else PT.push([new RegExp('^' + h.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '(.+?)').replace(/#/g, '(\\d[\\d\\u00a0 ]*)(?:-[a-záéíóöőúüű]+)?') + '$'), e, h.replace(/[*#]/g, '').length]); } PT.sort((a, b) => b[2] - a[2]);
@@ -917,7 +965,8 @@ export function en(s) {
   if (r === undefined) {
     r = EX.get(t); if (r === undefined) for (const [re, e] of PT) { const m = re.exec(t); if (m) { r = e.replace(/\$(\d)/g, (_, i) => en(m[i])); break; } }
     if (r === undefined) { const p = t.split(/(?<=[.!?…:]) (?=\p{Lu}|\d)/u); if (p.length > 1) { const q = p.map(en); if (q.some((x, i) => x !== p[i])) r = q.join(' '); } }
-    if (r === undefined) { r = tidy(t); if (r === t && /[áéíóöőúüű]|\p{L}{3}/iu.test(t)) hiany.add(t); } else r = tidy(r); if (memo.size > 5000) memo.clear(); memo.set(t, r);
+    if (r === undefined && t.includes(', ')) { const p = t.split(', '), q = p.map((x) => tidy(EX.get(x) ?? en(x))); if (q.every((x, i) => x !== p[i])) r = q.join(', ').replace(/\.,/g, ','); }
+    if (r === undefined) { r = tidy(t); if ((r === t && /\p{L}{3}/u.test(t)) || /[áéíóöőúüű]/i.test(r) || /(^|[ ,.])\p{Ll}{2,}/u.test(r.replace(/ and /g, ' '))) hiany.add(t); } else { r = tidy(r); if (/[íóöőúüű]|[a-z][áé]|[áé][a-z]{2}/i.test(r.replace(/Kékes/g, ''))) hiany.add(t + '  ->  ' + r); } if (memo.size > 5000) memo.clear(); memo.set(t, r);
   }
   return s.replace(t, () => r);
 }

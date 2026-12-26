@@ -77,3 +77,5 @@ input:focus-visible{outline:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .lapx{position:absolute;right:16px;margin-top:-6px;background:rgba(255,255,255,.12);z-index:2}.veil.thin h2{padding-right:44px}
 .album{padding:0;gap:0}.album.scr{padding:0 0 calc(20px + var(--sb))}.album section{position:relative}.albfej{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:calc(18px + var(--st)) 20px 14px;background:rgba(11,15,17,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}.hovel{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;justify-content:space-between;padding:12px 20px;font-size:17px;border-top:2px solid rgba(255,255,255,.35);text-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:none}.hovel span{font-weight:600}
 .dijsor{animation:in .45s both}
+.nagygomb{height:72px;border-radius:36px;font-size:22px}.nyil{animation:leb 1.4s ease-in-out infinite;font-size:17px}
+.dsok .dij{padding:9px 12px}.dsok .dij svg{width:38px;height:38px}.dsok .dij *{line-height:1.15}
