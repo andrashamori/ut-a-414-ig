@@ -1,3 +1,4 @@
+import { dijak } from '../public/dijak.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -92,6 +93,16 @@ test('fordítás gomb: csak az idegen nyelvű üzenetnél', () => {
   for (const x of ['Akármi van.', 'Megvan a mai', 'na megyek edzeni', 'meg 20 van hatra', 'hol vagytok']) assert.equal(nyelve(x), 'hu', x);
   for (const x of ['No matter what.', "Let's go!", 'your turn', "I'm done for today"]) assert.equal(nyelve(x), 'en', x);
   for (const x of ['ok', '100', '💪', 'Dani']) assert.equal(nyelve(x), null, x);
+});
+test('díjak: a Regényíró csak tényleg hosszú üzenetért jár, és mindenki kap valamit', () => {
+  const A = Array.from({ length: 365 }, (_, d) => d).filter((d) => K.camp(d)?.style === 'dijak'), num = String, hm = String, kap = (hossz) => A.filter((d) => {
+    let id = 0; const a = d - 6, E = ['a', 'b'].map((u) => ({ id: ++id, uid: u, t: 'join', at: K.START, d: { name: u, color: 0, move: 0, start: 50 } }));
+    for (let q = a; q <= d; q++) for (const u of ['a', 'b']) E.push({ id: ++id, uid: u, t: 'set', day: q, n: 50 + q, at: K.START + q * K.DAY + 36e5 * 14 });
+    E.push({ id: ++id, uid: 'a', t: 'chat', day: d, at: K.START + d * K.DAY + 36e5 * 15, d: { text: 'x'.repeat(hossz) } });
+    const S = K.reduce(K.blank(), E), P = ['a', 'b'].map((u) => ({ v: S.users[u], was: 0, o: { sum: 7 * (50 + d), sets: 7, max: 50 + d, first: 15, early: 15, earlyDay: a, hard: [] } })), W = dijak({ S, a, z: d, d, P, num, hm });
+    assert.equal(W.length, 2); return W.some(([p, w]) => w[0] === 'Regényíró' && p.v.id === 'a');
+  }).length;
+  assert.equal(kap(60), 0); assert.equal(kap(199), 0); assert.ok(kap(250) > 0);
 });
 test('elveszett kulcs: a csapattárs egyszer használható kódot kér, és ő újra bejut', async () => {
   const q = await call('do', A.token, { t: 'kod', to: C.uid }); assert.match(q.kod, /^[A-Z2-9]{8}$/); assert.ok(inbox().some((x) => x.who === 'C' && /belépőkód/.test(x.title)));

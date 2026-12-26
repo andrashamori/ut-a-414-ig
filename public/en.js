@@ -984,8 +984,6 @@ Svájci bicska|Swiss army knife
 # féle gyakorlat egy hét alatt|$1 different exercises in a week
 Kerek perec|Round numbers
 # sorozat pont kerek számmal|$1 sets on a round number
-Fura számok|Odd numbers
-# sorozat, ami nem osztható öttel|$1 sets that don't divide by five
 Patikamérleg|To the gram
 # napon pontosan annyi, amennyi kellett|exactly the target, on $1 days
 Nincs pihenő|No rest
@@ -1000,8 +998,11 @@ Könnyű kézzel|Light touch
 # napon simán ment fejben|easy on the mind on $1 days
 Bökdöső|The nudger
 # bökés a többieknek|$1 nudges to the others
-Páros lábbal|Even steven
-# sorozat, csupa páros szám|$1 sets, all even numbers
+
+Másolópapír|Copy paste
+# sorozat, mind # ismétlés|$1 sets of exactly $2 reps
+Regényíró|Novelist
+# karakter egyetlen üzenetben|$1 characters in one message
 Előfutár|Front runner
 # napon ő végzett először a csapatból|first of the team to finish on $1 days
 Ő tette teljessé|Made it complete
