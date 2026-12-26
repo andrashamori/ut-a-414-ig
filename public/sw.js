@@ -1,5 +1,5 @@
 // Az app net nélkül is megnyílik, és ez fogadja az értesítéseket.
-const V = 'v2', FILES = ['/', '/app.js', '/core.js', '/scenes.js', '/map.js', '/style.css', '/manifest.webmanifest', '/icon-192.png', '/fonts/figtree.woff2', '/fonts/figtree-ext.woff2', '/fonts/barlow.woff2'];
+const V = 'v3', FILES = ['/', '/app.js', '/core.js', '/scenes.js', '/map.js', '/levelek.js', '/style.css', '/manifest.webmanifest', '/icon-192.png', '/fonts/figtree.woff2', '/fonts/figtree-ext.woff2', '/fonts/barlow.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
@@ -9,7 +9,7 @@ self.addEventListener('fetch', (e) => {
 });
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data.json(); } catch {}
-  e.waitUntil(Promise.all([self.registration.showNotification(d.title || 'Út a 414-ig', { body: d.body || '', tag: d.tag, renotify: !!d.tag, icon: '/icon-192.png', badge: '/badge.png', data: { url: d.url || '/' } }), self.clients.matchAll({ type: 'window' }).then((L) => L.forEach((c) => c.postMessage('friss')))]));
+  e.waitUntil(Promise.all([self.registration.showNotification(d.title || 'No Matter What', { body: d.body || '', tag: d.tag, renotify: !!d.tag, icon: '/icon-192.png', badge: '/badge.png', data: { url: d.url || '/' } }), self.clients.matchAll({ type: 'window' }).then((L) => L.forEach((c) => c.postMessage('friss')))]));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close(); const url = new URL(e.notification.data.url, location.origin).href;

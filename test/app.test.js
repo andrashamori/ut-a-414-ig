@@ -27,7 +27,8 @@ test('belépés, meghívó, foglalt szín', async () => {
   assert.equal((await call('join', null, { name: 'Dani', color: 3, move: 0, start: 50 })).s, 403);
   assert.equal((await call('join', null, { name: 'Dani', color: 0, move: 0, start: 50, code: A.invite })).s, 409);
   D = await call('join', null, { name: 'Dani', color: 3, move: 0, start: 50, code: A.invite }); C = await call('join', null, { name: 'Connie', color: 4, move: 1, start: 70, code: A.invite.toLowerCase() });
-  assert.equal(C.s, 200); assert.equal((await call('events', 'ROSSZTOKEN')).s, 401);
+  assert.equal(C.s, 200); assert.equal((await state(A.token)).users[C.uid].start, 50); // a többi próbához más számról indul
+  sq.prepare('UPDATE users SET start=70 WHERE id=?').run(C.uid); sq.prepare("INSERT INTO events (uid,t,d,at) VALUES (?,'edit','{\"start\":70}',1)").run(C.uid); assert.equal((await call('events', 'ROSSZTOKEN')).s, 401);
 });
 test('titkosított értesítés, aláírással', async () => {
   assert.equal((await call('sub', A.token, sub('A'))).ok, true); await call('sub', D.token, sub('D')); await call('sub', C.token, sub('C'));
@@ -62,6 +63,17 @@ test('nincs kiesés: többször is elszakadhat, és mindig van visszaút', async
 });
 test('cseregyakorlat beleszámít, de a rekordba nem', async () => {
   at(8, 12, 5); const b = (await state(A.token)).users[A.uid]; await call('do', A.token, { t: 'set', day: 8, n: 200, m: 2 }); const u = (await state(A.token)).users[A.uid]; assert.equal(K.done(u, 8), K.done(b, 8) + 200); assert.equal(u.max, b.max); assert.equal(u.sets[8].at(-1).m, 2); assert.equal((await call('do', A.token, { t: 'set', day: 8, n: 5, m: 9 })).s, 400); inbox();
+});
+test('net nélkül írt nap utólag megérkezik, és a kötél mégsem szakadt el', async () => {
+  const F = await (async () => { at(20, 9); return call('join', null, { name: 'Feri', color: 9, move: 0, code: A.invite }); })(); const T20 = at(20, 19); at(21, 12); await tick(env, T); assert.equal((await state(A.token)).users[F.uid].breaks, 1);
+  at(21, 13); assert.equal((await call('do', F.token, { t: 'set', day: 20, n: 50 })).s, 400); assert.equal((await call('do', F.token, { t: 'set', day: 20, n: 50, at: T20 })).s, 200); await call('do', F.token, { t: 'set', day: 20, n: 50, at: T20 }); const u = (await state(A.token)).users[F.uid]; assert.equal(u.miss, null); assert.equal(u.breaks, 0); assert.equal(K.clock(u.sets[20][0].at).day, 20); assert.equal(K.done(u, 20), 50);
+  sq.prepare('DELETE FROM users WHERE id=?').run(F.uid); sq.prepare('DELETE FROM events WHERE uid=?').run(F.uid); inbox();
+});
+test('levelek: havonta egy személyes, a közös csak akkor nyílik, ha mindenki megérkezett', () => {
+  const L = Array.from({ length: 365 }, (_, d) => K.camp(d)).filter(Boolean); assert.deepEqual([L.length, L.filter((x) => x.own).length, L.filter((x) => x.gate).length], [59, 12, 12]);
+  const ev = (id, uid, t, o) => ({ id, uid, t, at: K.START + 36e5 * 10, ...o }), S = K.reduce(K.blank(), [ev(1, 'a', 'join', { d: { name: 'A', color: 0, move: 0, start: 50 } }), ev(2, 'b', 'join', { d: { name: 'B', color: 1, move: 1, start: 50 } }), ev(3, 'a', 'set', { day: 6, n: 56 })]);
+  assert.equal(K.camp(6).own, false); assert.equal(K.unlocked(S, 'a', 6, 6), false); K.reduce(S, [ev(4, 'b', 'set', { day: 6, n: 56 })]); assert.equal(K.unlocked(S, 'a', 6, 6), true);
+  assert.equal(K.camp(20).own, true); K.reduce(S, [ev(5, 'a', 'set', { day: 20, n: 70 })]); assert.equal(K.unlocked(S, 'a', 20, 20), true); assert.equal(K.unlocked(S, 'b', 20, 20), false);
 });
 test('kihívás, bökés, chat, lap', async () => {
   at(8, 13); const E = await call('join', null, { name: 'Edit', color: 6, move: 2, code: A.invite });

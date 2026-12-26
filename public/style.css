@@ -62,3 +62,15 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 input:focus-visible{outline:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .a2{pointer-events:none;background:linear-gradient(rgba(8,10,14,.62),rgba(8,10,14,.3) 11%,transparent 19%)}
 .glass{transition:opacity .25s}#base:has(+#over .veil.thin) .glass{opacity:0}
+
+.jel{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 6px;border-radius:20px;background:rgba(15,20,23,.72);color:#fff;font-weight:700;font-size:15px}
+.papir{margin:auto 0;border-radius:12px;background:#f1e9da;color:#2a221a;padding:28px 24px;display:flex;flex-direction:column;gap:16px;font-size:20px;animation:up .6s;box-shadow:0 24px 50px rgba(0,0,0,.45);transform:rotate(-1deg)}
+.dij{display:flex;align-items:center;gap:16px;border-radius:26px;padding:16px 18px;color:var(--ink);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 66%,#fff),var(--c) 65%);animation:in .5s both}
+.biz{display:flex;align-items:center;justify-content:space-between;padding:7px 0;animation:in .5s both}.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .4s both}.nyul{animation:nyul 1s cubic-bezier(.2,.8,.2,1)}
+.film{padding:0}.film.scr{padding:calc(20px + var(--st)) 20px calc(30px + var(--sb))}.film>svg{position:absolute;inset:0;width:100%;height:100%;transform:none}.lapoz{position:absolute;inset:0;z-index:1}.lapoz:active{transform:none}.film .rb,.film .jel{position:relative;z-index:2}
+.langos{display:flex;align-items:center;gap:7px;height:46px;padding:0 15px 0 12px;border-radius:23px;background:rgba(12,17,20,.72)}
+.kifog{font-size:clamp(25px,7.600vw,32px);font-weight:700;letter-spacing:-.02em;position:relative;align-self:flex-start;animation:kif .4s calc(var(--d) + .35s) forwards}.kifog::after{content:"";position:absolute;left:-4px;right:-4px;top:54%;height:4px;border-radius:2px;background:var(--me);transform:scaleX(0);transform-origin:0 50%;animation:huz .35s var(--d) forwards}.late2{animation:in .6s 3.2s both}
+.pillan{border-radius:20px;padding:14px 18px;background:rgba(255,255,255,.07);animation:in .45s var(--d) both}
+.minta{border-radius:32px;padding:20px 18px;background:#1a2227;box-shadow:inset 0 0 0 1.500px rgba(255,255,255,.16),0 24px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:12px;max-width:310px;margin:auto}
+.apro{opacity:0;transition:opacity .5s}.kozel2 .apro{opacity:1}.fenyek{animation:glow 2.2s ease-in-out infinite}
+@keyframes kif{to{color:#66727a}}@keyframes huz{to{transform:scaleX(1)}}@keyframes pop{from{transform:scale(0)}}@keyframes nyul{from{width:0}}

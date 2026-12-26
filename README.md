@@ -1,4 +1,4 @@
-# Út a 414-ig
+# No Matter What
 
 365 nap, egy kötélen. 2027. január 1-jén mindenki a saját számával indul (alapból 50), és minden nap eggyel többet csinál. December 31-én 414.
 
@@ -12,7 +12,7 @@ Telefonra telepíthető webapp (iPhone és Android), közös csapattal és érte
 4. Nyisd meg a kapott `….workers.dev` címet, és **rögtön lépj be elsőként**. Aki elsőnek lép be, az indítja a csapatot, utána már csak meghívóval lehet csatlakozni.
 5. A többieknek az appból küldj meghívót: Csapat → Meghívok.
 
-Ha a repó `main` ága változik, a Cloudflare pár percen belül magától kiteszi az új változatot. Az adatok megmaradnak.
+Ha a Worker össze van kötve a repóval (Settings → Builds → Connect), és a `main` ága változik, a Cloudflare pár percen belül magától kiteszi az új változatot. Az adatok megmaradnak.
 
 ## Telepítés telefonra
 
@@ -22,7 +22,10 @@ Ha a repó `main` ága változik, a Cloudflare pár percen belül magától kite
 
 ## Szabályok
 
-- A gyakorlat dönti el a rajtot: fekvőtámasz és guggolás 50, felülés 70. Onnan naponta eggyel több.
+- Mindenki 50-nel indul január 1-jén, onnan naponta eggyel több. December 31-én 414.
+- Pontok: darab szorozva a nehézséggel (`MOVES` a `core.js`-ben). Fekvőtámasz 3, felülés, guggolás, kitörés 2, csípőemelés 1.
+- Levelek: 59 egy évben. 35 közös, 12 havi csapatkártya, 12 személyes. A közös akkor nyílik, ha aznap mindenki megcsinálta (vagy azóta visszaért), a személyes a saját napodhoz kötött. Az elosztás a `camp()` a `core.js`-ben, a kinézet és a szöveg a `levelek.js`.
+- Net nélkül is lehet írni. A telefon elteszi, és a saját idejével küldi el, legfeljebb négy napig visszamenőleg.
 - Az előző napot másnap délig lehet beírni, utána lezárul.
 - Nincs kiesés. Kihagyott napnál elszakad a kötél, utána 3, 5 vagy 7 napos visszaúton lehet visszajönni, akár többször is. Aki közben is kihagy egy napot, elölről kezdi.
 - Sérülésnél a beírásnál lehet gyakorlatot váltani. Ugyanannyi darab kell, a statisztikában külön látszik, a rekordba nem számít.
@@ -34,11 +37,12 @@ Ha a repó `main` ága változik, a Cloudflare pár percen belül magától kite
 | `public/core.js` | szabályok, próbák, bingó, színek |
 | `public/app.js` | képernyők és szövegek |
 | `public/scenes.js` | hegy, tájak, állomások rajzai és nevei, napi kép |
+| `public/levelek.js` | a levelek stílusai és szövegei |
 | `public/map.js` | a térkép mozgatása és nagyítása |
 | `public/style.css` | kinézet |
 | `src/worker.js` | szerver, értesítések időzítése és szövege |
 | `src/push.js` | értesítések titkosítása |
-| `demo/` | kipróbálható minta kitalált adatokkal (`sh demo/build.sh`) |
+| `demo/` | kipróbálható minta kitalált adatokkal (`node demo/build.mjs`) |
 
 Helyben: `npm install`, `npm run dev`, próbák: `npm test`.
 

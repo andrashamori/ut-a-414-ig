@@ -8,7 +8,7 @@ function apply() {
   w.setAttribute('viewBox', `${x.toFixed(2)} ${y.toFixed(2)} ${(W / cam.z).toFixed(2)} ${(H / cam.z).toFixed(2)}`);
   const dx = (195 - cam.x) * .22, dy = (405 - cam.y) * .16, s = el.querySelector('.sky'), a = el.querySelector('.air');
   if (s) s.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${1.22 + (cam.z / z0() - 1) * .05})`; if (a) a.style.transform = `translate3d(${dx * 2.4}px,${dy * 2.4}px,0)`;
-  el.classList.toggle('kozel', cam.z > z0() * 1.25);
+  el.classList.toggle('kozel', cam.z > z0() * 1.25); el.classList.toggle('kozel2', cam.z > z0() * 1.8);
 }
 const stop = () => { cancelAnimationFrame(raf); raf = 0; };
 export function fly(to, ms = 900, end) {

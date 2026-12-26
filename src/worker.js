@@ -1,4 +1,4 @@
-import { clock, et, target, share, weekOf, sundayOf, CARDS, hand, MOVES, COLORS, MAIN, DAYS } from '../public/core.js';
+import { clock, et, target, share, weekOf, sundayOf, CARDS, hand, MOVES, COLORS, MAIN, DAYS, FIRST, camp } from '../public/core.js';
 import { newVapid, send } from './push.js';
 
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -38,8 +38,8 @@ async function notify(env, uids, title, body, url = '/', tag) {
 }
 
 async function join(req, env) {
-  const b = await req.json(), db = env.DB, name = str(b.name, 16), color = int(b.color, 0, COLORS.length - 1), move = int(b.move, 0, MAIN - 1), start = move === null ? null : MOVES[move][2];
-  if (!name || color === null || move === null || start === null) return bad('Hiányzik valami a belépéshez.');
+  const b = await req.json(), db = env.DB, name = str(b.name, 16), color = int(b.color, 0, COLORS.length - 1), move = int(b.move, 0, MAIN - 1), start = FIRST;
+  if (!name || color === null || move === null) return bad('Hiányzik valami a belépéshez.');
   const U = await users(db), inv = await meta(db, 'invite', () => code(8));
   if (U.length && str(b.code, 12).toUpperCase() !== inv) return bad('Ez a meghívókód nem jó.', 403);
   if (U.length >= 12) return bad('Betelt a csapat.', 403);
@@ -52,18 +52,21 @@ async function join(req, env) {
 }
 
 async function act(env, me, b, ctx) {
-  const db = env.DB, at = Date.now(), c = clock(at), day = c.day, t = b.t, all = await users(db), others = all.filter((u) => u.id !== me.id).map((u) => u.id), later = (p) => ctx.waitUntil(p);
+  const db = env.DB, now = Date.now(), at = Number.isInteger(b.at) && b.at <= now + 6e4 && b.at > now - 4 * 864e5 && ['set', 'end', 'chat'].includes(b.t) ? Math.min(b.at, now) : now, c = clock(at), day = c.day, today = clock(now).day, t = b.t, // net nélkül írt adat a saját idejével jön
+     all = await users(db), others = all.filter((u) => u.id !== me.id).map((u) => u.id), later = (p) => ctx.waitUntil(p);
   const who = (id) => all.find((u) => u.id === id);
+  if (at === b.at && await db.prepare('SELECT 1 FROM events WHERE uid=? AND t=? AND at=?').bind(me.id, t, at).first()) return null; // rossz neten kétszer küldött adat
   if (t === 'set') {
     const n = int(b.n, -500, 500), d = int(b.day, -400, DAYS - 1); if (!n || d === null) return bad('Ez a szám nem jó.');
     if (d !== day && !(d === day - 1 && c.h < 12)) return bad('Ezt a napot már nem lehet módosítani.');
     const was = (await sums(db, d))[me.id + ':' + d] || 0; if (was + n < 0 || was + n > 3000) return bad('Ez a szám nem jó.');
     const mv = b.m === undefined ? me.move : int(b.m, 0, MOVES.length - 1); if (mv === null) return bad('Ismeretlen gyakorlat.');
     await log(db, me.id, 'set', d, n, mv === me.move ? null : { m: mv }, at).run();
-    const g = target(me, d); if (was < g && was + n >= g && d === day && await once(db, `done:${me.id}:${d}`)) {
+    const g = target(me, d); if (me.miss === d && me.pfrom === null && was + n >= g) await db.batch([db.prepare('UPDATE users SET miss=NULL,missn=NULL,misses=misses-1 WHERE id=?').bind(me.id), log(db, me.id, 'heal', d, null, null, now)]); // utólag érkezett meg, ami megvolt
+    if (was < g && was + n >= g && d === today && await once(db, `done:${me.id}:${d}`)) {
       const S = await sums(db, d), rest = all.filter((u) => u.id !== me.id && (S[u.id + ':' + d] || 0) < target(u, d));
       const fin = others.length > 0 && !rest.length;
-      if (fin) later(notify(env, others, 'Ma is tart a kötél', 'Mindenki megcsinálta a mait.', '/#csapat', 'nap'));
+      const P = camp(d); if (fin) later(P && !P.own ? notify(env, others, 'Kinyílt a közös levél', 'Mindenki megérkezett az állomásra. Nyissátok meg.', '/#level', 'nap') : notify(env, others, 'Ma is tart a kötél', 'Mindenki megcsinálta a mait.', '/#csapat', 'nap'));
       else for (const u of rest) later(notify(env, [u.id], `${me.name} megcsinálta a mait`, `Neked még ${target(u, d) - (S[u.id + ':' + d] || 0)} van hátra.`, '/', 'nap'));
     }
   } else if (t === 'end') {
@@ -104,7 +107,7 @@ async function act(env, me, b, ctx) {
 export async function tick(env, now = Date.now()) {
   const db = env.DB; await setup(db); const c = clock(now), day = c.day, U = await users(db); if (!U.length || day >= DAYS + 1) return;
   const S = await sums(db, day - 8, day), sum = (u, d) => S[u.id + ':' + d] || 0;
-  if (day < 0) { if (day === -1 && c.h >= 18 && await once(db, 'rajt')) await notify(env, U.map((u) => u.id), 'Holnap indul', 'Az első adag vár. Akármi van.', '/'); return; }
+  if (day < 0) { for (const u of U) if (u.start !== FIRST) await db.batch([db.prepare('UPDATE users SET start=? WHERE id=?').bind(FIRST, u.id), log(db, u.id, 'edit', null, null, { start: FIRST }, now)]); if (day === -1 && c.h >= 18 && await once(db, 'rajt')) await notify(env, U.map((u) => u.id), 'Holnap indul', 'Az első adag vár. Akármi van.', '/'); return; }
   for (const u of U) {
     const left = target(u, day) - sum(u, day); if (left <= 0 || day >= DAYS || day < u.first) continue;
     if (c.h >= u.remind && c.h < 21 && await once(db, `r1:${u.id}:${day}`)) await notify(env, [u.id], `Még ${left} van hátra`, `${24 - c.h} órád van. Kezdd el egy kis sorozattal.`, '/', 'nap');
@@ -146,7 +149,7 @@ export default {
         const n = b.quiet ? 1 : await notify(env, [me.id], 'Működik az értesítés', 'Innentől szólunk, ha kell. Akármi van.'); return J({ ok: n > 0 });
       } else if (p !== '/api/events') return bad('Nincs ilyen.', 404);
       const after = Math.max(0, parseInt(url.searchParams.get('after') || '0', 10) || 0), r = (await db.prepare('SELECT * FROM events WHERE id>? ORDER BY id LIMIT 5000').bind(after).all()).results;
-      return J({ uid: me.id, now: Date.now(), more: r.length === 5000, events: r.map((e) => ({ ...e, d: e.d ? JSON.parse(e.d) : undefined })), ...(after ? {} : { invite: await meta(db, 'invite', () => code(8)), vapid: (await vapid(db)).pub }) });
+      return J({ uid: me.id, now: Date.now(), v: env.VER?.id, more: r.length === 5000, events: r.map((e) => ({ ...e, d: e.d ? JSON.parse(e.d) : undefined })), ...(after ? {} : { invite: await meta(db, 'invite', () => code(8)), vapid: (await vapid(db)).pub }) });
     } catch (e) { console.error(e); return bad('Váratlan hiba. Próbáld újra.', 500); }
   },
   async scheduled(ev, env, ctx) { ctx.waitUntil(tick(env, ev.scheduledTime)); },

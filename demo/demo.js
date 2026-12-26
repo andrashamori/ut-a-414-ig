@@ -3,16 +3,17 @@ import * as K from '../public/core.js';
 const T0 = Date.UTC(2027, 2, 15, 15, 12), r0 = performance.now(); Date.now = () => T0 + performance.now() - r0;
 let R = 11, id = 0; const rnd = () => (R = R * 16807 % 2147483647) / 2147483647, E = [], at = (d, h) => K.START + d * K.DAY + h * 36e5 - 36e5;
 const ev = (uid, t, ts, o = {}) => E.push({ uid, t, at: ts, ...o });
-const P = [['andris', 'Andris', 0, 0, 50, 15, [7, 7, 8, 12, 13, 15, 18, 19, 20, 21]], ['dani', 'Dani', 10, 0, 50, 14, [6, 8, 9, 11, 14, 16, 17, 21, 22]], ['connie', 'Connie', 13, 1, 70, 17, [5, 6, 6, 9, 12, 13, 19, 20]]];
+const P = [['andris', 'Andris', 0, 0, 50, 15, [7, 7, 8, 12, 13, 15, 18, 19, 20, 21]], ['dani', 'Dani', 10, 0, 50, 14, [6, 8, 9, 11, 14, 16, 17, 21, 22]], ['connie', 'Connie', 13, 1, 50, 17, [5, 6, 6, 9, 12, 13, 19, 20]]];
 for (const [u, name, color, move, start, base, H] of P) {
   ev(u, 'join', at(0, 0) + 1e3, { d: { name, color, move, start } });
   for (let d = 0; d < 73; d++) { let l = start + d; const hs = []; const L = []; while (l > 0) { let n = Math.round((base + .15 * d) * (.8 + rnd() * .4)); if (l - n < 6) n = l; L.push(n); hs.push(H[Math.floor(rnd() * H.length)] + rnd() * .9); l -= n; } if (u === 'andris' && d === 70) { L.splice(0, 2, 36); const s = L.reduce((a, b) => a + b, 0); if (s < start + d) L[1] += start + d - s; } hs.sort((a, b) => a - b); L.forEach((n, i) => ev(u, 'set', at(d, hs[i] ?? 21.5), { day: d, n })); ev(u, 'end', at(d, 22.5), { day: d, d: { body: Math.floor(rnd() * 3), mind: rnd() < .24 ? 2 : rnd() < .5 ? 1 : 0 } }); }
 }
-const D = 73; for (const [h, n] of [[7.4, 30], [12.6, 28], [15.2, 22]]) ev('andris', 'set', at(D, h), { day: D, n }); for (const [h, n] of [[8.3, 26], [11.4, 24], [14, 25], [15.6, 23]]) ev('dani', 'set', at(D, h), { day: D, n }); for (const [h, n] of [[5.6, 40], [6.2, 38], [6.7, 34], [6.87, 31]]) ev('connie', 'set', at(D, h), { day: D, n });
+const D = 73; for (const [h, n] of [[7.4, 30], [12.6, 28], [15.2, 22]]) ev('andris', 'set', at(D, h), { day: D, n }); for (const [h, n] of [[8.3, 26], [11.4, 24], [14, 25], [15.6, 23]]) ev('dani', 'set', at(D, h), { day: D, n }); for (const [h, n] of [[5.6, 36], [6.2, 32], [6.7, 30], [6.87, 25]]) ev('connie', 'set', at(D, h), { day: D, n });
 ev('connie', 'chat', at(D, 6.95), { day: D, d: { text: 'Hajnali műszak előtt letudtam.' } }); ev('dani', 'share', at(D, 8.5), { day: D, d: { title: 'egyben, új rekord', big: '34', sub: 'március 13.' } }); ev('andris', 'chat', at(D, 12.7), { day: D, d: { text: 'Akkor nekem sincs kifogásom.' } }); ev('dani', 'duel', at(D, 14.1), { day: D, d: { to: 'andris', n: 40, until: K.sundayOf(D) } });
 E.sort((a, b) => a.at - b.at); for (const e of E) e.id = ++id;
-const seen = {}; for (let d = 0; d < 72; d++) seen['l' + d] = 1; delete seen.l72; try { localStorage.removeItem('ut.seen'); localStorage.setItem('ut.seen', JSON.stringify(seen)); } catch {}
+const seen = {}; for (let d = 0; d < 72; d++) seen['l' + d] = 1; delete seen.l72; delete seen.l72; try { localStorage.removeItem('ut.seen'); localStorage.setItem('ut.seen', JSON.stringify(seen)); } catch {}
 globalThis.DEMO = { uid: 'andris', async api(p, b) {
+  if (p === 'join') return { token: 'DEMO', uid: 'andris', invite: 'MINTA234' };
   const after = +(p.split('after=')[1] || 0); if (p.startsWith('do')) {
     const c = K.clock(), push = (uid, t, o) => E.push({ id: ++id, uid, t, at: Date.now(), ...o }), { t, day, n, ...d } = b, w = K.weekOf(c.day);
     if (t === 'set') push('andris', t, { day, n, d: { m: b.m } }); else if (t === 'end') push('andris', t, { day, d }); else if (t === 'card' || t === 'cardok') push('andris', t, { day: c.day, d: { week: w, c: b.c } }); else if (t === 'duel') push('andris', t, { day: c.day, d: { to: b.to, n, until: K.sundayOf(c.day) } }); else if (t === 'plan') push('andris', t, { day: c.day, n: E.findLast((e) => e.t === 'miss').n, d }); else push('andris', t, { day: c.day, d });
@@ -21,4 +22,4 @@ globalThis.DEMO = { uid: 'andris', async api(p, b) {
 } };
 if (globalThis.SZAKAD) { for (let i = E.length; i--;) if (E[i].uid === 'andris' && E[i].day === 72 && (E[i].t !== 'set' || E[i].n > 20)) E.splice(i, 1); const m = 122 - E.filter((e) => e.uid === 'andris' && e.t === 'set' && e.day === 72).reduce((a, e) => a + e.n, 0); ev('andris', 'miss', at(73, 12), { day: 72, n: m, d: { n: m } }); E.at(-1).id = ++id; }
 await import('../public/app.js');
-setTimeout(() => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = 'Kipróbálható minta, kitalált csapattal. Semmi nem mentődik.'; document.querySelector('#app').append(t); setTimeout(() => t.remove(), 3200); }, 900);
+await import('./galeria.js');
