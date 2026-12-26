@@ -110,6 +110,7 @@ export async function tick(env, now = Date.now()) {
   if (day < 0) { for (const u of U) if (u.start !== FIRST) await db.batch([db.prepare('UPDATE users SET start=? WHERE id=?').bind(FIRST, u.id), log(db, u.id, 'edit', null, null, { start: FIRST }, now)]); if (day === -1 && c.h >= 18 && await once(db, 'rajt')) await notify(env, U.map((u) => u.id), 'Holnap indul', 'Az első adag vár. Akármi van.', '/'); return; }
   for (const u of U) {
     const left = target(u, day) - sum(u, day); if (left <= 0 || day >= DAYS || day < u.first) continue;
+    if (c.h === 13 && u.remind > 13 && !sum(u, day) && [...u.id].reduce((q, x) => q + x.charCodeAt(0), day * 7) % 3 === 0 && await once(db, `r0:${u.id}:${day}`)) await notify(env, [u.id], 'Van fél perced?', 'Tíz darab, és elindult a mai nap.', '/', 'nap'); // ritkán, nagyjából háromnaponta
     if (c.h >= u.remind && c.h < 21 && await once(db, `r1:${u.id}:${day}`)) await notify(env, [u.id], `Még ${left} van hátra`, `${24 - c.h} órád van. Kezdd el egy kis sorozattal.`, '/', 'nap');
     if (c.h >= 21 && await once(db, `r2:${u.id}:${day}`)) await notify(env, [u.id], `Meredek az út: még ${left}`, `Három sorozat, egyenként ${Math.ceil(left / 3)}. Éjfélig megvan.`, '/', 'nap');
     if (u.pfrom !== null && u.slot !== null && c.h >= u.slot && c.h < u.slot + 2 && day < u.pfrom + u.pdays && await once(db, `p:${u.id}:${day}`)) await notify(env, [u.id], 'Ezt ígérted magadnak', `Ma ${share(u.pm, u.pdays, day - u.pfrom)} darab pótlás is jár a kötélhez.`, '/', 'terv');

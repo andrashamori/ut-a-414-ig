@@ -4,7 +4,7 @@ export const LEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 export const MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
 export const MOVES = [['Fekvőtámasz', 'fekvőtámasz', 3], ['Felülés', 'felülés', 2], ['Guggolás', 'guggolás', 2], ['Kitörés', 'kitörés', 2], ['Csípőemelés', 'csípőemelés', 1], ['Térdelő fekvőtámasz', 'térdelő fekvőtámasz', 2]]; // a szám a nehézség, ennyi pontot ér egy darab
 export const FIRST = 50; // mindenki ennyiről indul január 1-jén
-export const VERZIO = '2026. december 26. 21:35';
+export const VERZIO = '2026. december 26. 22:40';
 export const MAIN = 3; // ennyi közül lehet belépéskor választani, a többi csere sérülésnél
 export const COLORS = [['Korall', '#ff6b57'], ['Narancs', '#ff8a3c'], ['Borostyán', '#ffb02e'], ['Nap', '#ffd84d'], ['Citrom', '#e6f04a'], ['Lime', '#b4ee3f'], ['Smaragd', '#3ddc84'], ['Menta', '#5cf0b8'], ['Türkiz', '#22d3c5'], ['Lagúna', '#2cc9f0'], ['Égbolt', '#5cb6ff'], ['Kobalt', '#5b8cff'], ['Indigó', '#8088ff'], ['Ibolya', '#a57bff'], ['Orchidea', '#cf72ff'], ['Fukszia', '#f45de0'], ['Pink', '#ff5fae'], ['Málna', '#ff5580'], ['Barack', '#ffb199'], ['Rózsa', '#ffa3c7'], ['Levendula', '#c9b6ff'], ['Jég', '#b5e3ff'], ['Pisztácia', '#c8eeb0'], ['Hó', '#f4f1ea']];
 
@@ -116,11 +116,13 @@ export function duelScore(S, D) { const f = (u) => { let m = 0; if (u) for (cons
 
 /** Állomások: 7., 14., 21., 28. nap és a hónap vége. Havonta egy levél személyes, a többi és a kapu közös. */
 export const camps = (m) => [7, 14, 21, 28].filter((k) => k < LEN[m]).concat(LEN[m]);
-const OWN = [2, 1, 3, 0, 2, 3, 1, 0, 2, 1, 3, 0], TEAM = ['poszter', 'dijak', 'pillanatok', 'racs'], SELF = ['level', 'tukor', 'bizonyitek'];
+const OWN = [2, 1, 3, 0, 2, 3, 1, 0, 2, 1, 3, 0], TEAM = ['poszter', 'dijak', 'pillanatok', 'racs', 'ora', 'elso', 'idezet'], SELF = ['level', 'tukor', 'bizonyitek', 'meredek'];
+/** Hetes blokkokban kevert sorrend: minden stílus sorra kerül, de nem kiszámítható, és egymás után nem ismétlődik. */
+const KEVERT = (() => { const o = []; let h = 414; for (let b = 0; b < 6; b++) { const L = [...TEAM]; while (L.length) { h = (h * 1103515245 + 12345) >>> 0; let i = (h >>> 8) % L.length; if (L.length > 1 && L[i] === o.at(-1)) i = (i + 1) % L.length; o.push(L.splice(i, 1)[0]); } } return o; })();
 export function camp(d) {
   const k = monthOf(d), i = camps(k.m).indexOf(k.dom); if (d < 0 || d >= DAYS || i < 0) return null; const gate = k.dom === k.len, own = !gate && OWN[k.m] === i; let t = 0;
   for (let m = 0; m <= k.m; m++) for (let j = 0; j < camps(m).length - 1; j++) if (j !== OWN[m] && (m < k.m || j < i)) t++;
-  return { ...k, d, i, gate, own, style: gate ? 'kapu' : own ? SELF[k.m % 3] : TEAM[t % 4], from: gate ? k.first : d - 6 };
+  return { ...k, d, i, gate, own, style: gate ? 'kapu' : own ? SELF[k.m % 4] : KEVERT[t], from: gate ? k.first : d - 6 };
 }
 /** Megvan-e neki az a nap, vagy azóta visszakapaszkodott? */
 export const arrived = (u, d) => u.first > d || complete(u, d) || u.backDays.some((b) => b >= d);

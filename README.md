@@ -30,6 +30,10 @@ Ha a Worker össze van kötve a repóval (Settings → Builds → Connect), és 
 - Nincs kiesés. Kihagyott napnál elszakad a kötél, utána 3, 5 vagy 7 napos visszaúton lehet visszajönni, akár többször is. Aki közben is kihagy egy napot, elölről kezdi.
 - Sérülésnél a beírásnál lehet gyakorlatot váltani. Ugyanannyi darab kell, a statisztikában külön látszik, a rekordba nem számít.
 
+## Ikon
+
+`python3 demo/ikonok.py` megrajzolja a választékot, `python3 demo/ikonok.py 1` beállítja az elsőt. A kint lévő iPhone-ikonok nem frissülnek maguktól, azt újra ki kell tenni.
+
 ## Mi hol van
 
 | Fájl | Mire való |
