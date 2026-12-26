@@ -291,6 +291,40 @@ Mikor nyomod|When you do it
 5 óra|5:00
 6 óra|6:00
 Pontok|Points
+kész, #|done
+megvan, +# ráadás|done, +$1 extra
++# ráadás. Az úton nem visz előrébb, de számít.|+$1 extra. It doesn't move you further on the path, but it counts.
+Megvan, és +#.|Done, and +$1.
+A napi adagod megvan. Innentől ráadás.|You hit today's number. Everything from here is extra.
+Ráadás|Extra
+a napi adagon felül|beyond the daily number
+ebből pont|points from it
+legnagyobb nap|biggest day
+Ha a napi adagod után is nyomsz, itt gyűlik.|Keep going after your daily number and it adds up here.
+ebből ráadás #|$1 from extra
+Első ráadás|First extra
+Száz ráadás|A hundred extra
+Ezer ráadás|A thousand extra
+Dupla nap|Double day
+Ennyit nem kellett volna.|You didn't have to do these.
+* a legnagyobb ráadást * nyomta: +#.|$1's biggest extra: +$3 ($2).
+ismétlés ráadásként a héten|extra reps this week
+A legtöbb: *, +#|Most: $1, +$2
++# a napi adagokon felül|+$1 beyond the daily numbers
+Ebből # ráadás volt. Azt senki nem kérte.|$1 of them were extra. Nobody asked for those.
+# pont egy ismétlés|$1 points per rep
+1 pont egy ismétlés|1 point per rep
+Ami a napi adagon felül van. Az úton nem visz előrébb, de a pontodba és a statisztikádba beleszámít.|Anything beyond your daily number. It doesn't move you further on the path, but it counts in your points and stats.
+A nehezebb többet ér.|Harder is worth more.
+Az úton mindenki egyszerre halad. A pont csak azt mutatja, ki mennyit tett bele.|Everyone moves along the path together. Points just show how much each of you put in.
+Ma indul. Menj végig rajta még egyszer.|It starts today. Go through this once more.
+Bevezető újranézése|Watch the intro again
+Ma indul|It starts today
+Valami furcsa? Küldj egy képet.|Something off? Send a picture.
+Hiba, ötlet, vagy valami nem világos? Csinálj egy képernyőképet, és küldd el Andrisnak. Ebből lesz jobb az app.|A bug, an idea, or something unclear? Take a screenshot and send it to Andris. That's how the app gets better.
+Hiba vagy ötlet?|Bug or idea?
+Csinálj egy képernyőképet, és küldd el Andrisnak.|Take a screenshot and send it to Andris.
+# vár. Nyisd meg az appot, és kezdd el.|$1 are waiting. Open the app and start.
 # méter magasan|$1 metres high
 Apró győzelmek|Small wins
 Gerlachfalvi-csúcs|Gerlach Peak

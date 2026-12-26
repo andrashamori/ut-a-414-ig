@@ -91,6 +91,10 @@ test('kihívás, bökés, chat, lap', async () => {
   const w = K.weekOf(8), h = K.hand(A.uid, w); assert.equal(new Set(h).size, 3); assert.equal((await call('do', A.token, { t: 'card', c: h[0] })).s, 200); assert.equal((await call('do', A.token, { t: 'card', c: h[1] })).s, 200); assert.equal((await call('do', A.token, { t: 'card', c: h[2] })).s, 400);
   assert.equal(K.bingo(S.users[A.uid], 0, 8).length, 9);
 });
+test('ráadás: nem visz előrébb, de számít az ismétlésbe és a pontba', () => {
+  const ev = (id, uid, t, o) => ({ id, uid, t, at: K.START + 36e5 * 10, ...o }), S = K.reduce(K.blank(), [ev(1, 'a', 'join', { d: { name: 'A', color: 0, move: 0, start: 50 } }), ev(2, 'a', 'set', { day: 0, n: 40 }), ev(3, 'a', 'set', { day: 0, n: 30 }), ev(4, 'a', 'set', { day: 0, n: 5, d: { m: 1 } }), ev(5, 'a', 'set', { day: 1, n: 51 }), ev(6, 'a', 'miss', { day: 2, n: 52 }), ev(7, 'a', 'plan', { day: 3, n: 52, d: { days: 3 } }), ev(8, 'a', 'set', { day: 3, n: 53 + 18 + 4 })]), b = K.bonus(S.users.a);
+  assert.deepEqual([b.n, b.p, b.best, b.day], [20 + 5 + 4, 20 * 3 + 5 * 2 + 4 * 3, 25, 0]); assert.equal(K.target(S.users.a, 1), 51); assert.equal(K.points(S.users.a, 0, 0), 70 * 3 + 5 * 2);
+});
 test('naptár: hónapok, hetek, óraátállítás', () => {
   assert.deepEqual([K.monthOf(73).m, K.monthOf(73).dom, K.dname(364)], [2, 15, 'december 31.']); assert.equal(K.dateOf(K.sundayOf(0)).getUTCDay(), 0); assert.equal(K.dateOf(K.weekOf(80) * 7 - 4).getUTCDay(), 1);
   assert.deepEqual([K.clock(Date.UTC(2027, 6, 1, 21, 59)).day, K.clock(Date.UTC(2027, 6, 1, 22, 1)).day], [181, 182]);

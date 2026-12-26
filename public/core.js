@@ -4,7 +4,7 @@ export const LEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 export const MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
 export const MOVES = [['Fekvőtámasz', 'fekvőtámasz', 3], ['Felülés', 'felülés', 2], ['Guggolás', 'guggolás', 2], ['Kitörés', 'kitörés', 2], ['Csípőemelés', 'csípőemelés', 1], ['Térdelő fekvőtámasz', 'térdelő fekvőtámasz', 2], ['Tolódzkodás', 'tolódzkodás', 3], ['Hegymászó', 'hegymászó', 1], ['Lábemelés', 'lábemelés', 2], ['Hasprés', 'hasprés', 1]]; // a szám a nehézség, ennyi pontot ér egy darab
 export const FIRST = 50; // mindenki ennyiről indul január 1-jén
-export const VERZIO = '2026. december 27. 0:30';
+export const VERZIO = '2026. december 27. 1:30';
 export const MAIN = MOVES.length; // ennyi közül lehet belépéskor választani
 export const COLORS = [['Korall', '#ff6b57'], ['Narancs', '#ff8a3c'], ['Borostyán', '#ffb02e'], ['Nap', '#ffd84d'], ['Citrom', '#e6f04a'], ['Lime', '#b4ee3f'], ['Smaragd', '#3ddc84'], ['Menta', '#5cf0b8'], ['Türkiz', '#22d3c5'], ['Lagúna', '#2cc9f0'], ['Égbolt', '#5cb6ff'], ['Kobalt', '#5b8cff'], ['Indigó', '#8088ff'], ['Ibolya', '#a57bff'], ['Orchidea', '#cf72ff'], ['Fukszia', '#f45de0'], ['Pink', '#ff5fae'], ['Málna', '#ff5580'], ['Barack', '#ffb199'], ['Rózsa', '#ffa3c7'], ['Levendula', '#c9b6ff'], ['Jég', '#b5e3ff'], ['Pisztácia', '#c8eeb0'], ['Hó', '#f4f1ea']];
 
@@ -33,7 +33,7 @@ export function reduce(S, evs) {
     if (e.id <= S.last) continue; S.last = e.id;
     const d = e.d || {}; let u = S.users[e.uid];
     if (e.t === 'join') {
-      if (!u) { u = S.users[e.uid] = { id: e.uid, sets: {}, ends: {}, cards: {}, pokes: [], remind: 18, max: 0, maxDay: null, breaks: 0, backs: 0, backDays: [] }; S.order.push(e.uid); }
+      if (!u) { u = S.users[e.uid] = { id: e.uid, sets: {}, ends: {}, cards: {}, pokes: [], remind: 18, max: 0, maxDay: null, breaks: 0, backs: 0, backDays: [], plans: [] }; S.order.push(e.uid); }
       Object.assign(u, { name: d.name, color: d.color, move: d.move, start: d.start, first: Math.max(0, clock(e.at).day) }); continue;
     }
     if (!u) continue;
@@ -45,7 +45,7 @@ export function reduce(S, evs) {
       if (e.day >= 0) { u.max = 0; for (const k in u.sets) if (+k >= 0) for (const s of u.sets[k]) if (s.n > u.max && s.m === u.move) { u.max = s.n; u.maxDay = +k; } }
     } else if (e.t === 'end') u.ends[e.day] = { body: d.body, mind: d.mind };
     else if (e.t === 'miss') { if (!u.miss || u.plan) u.breaks++; u.miss = { day: e.day, m: e.n }; u.plan = null; }
-    else if (e.t === 'plan') u.plan = { ...d, from: e.day, m: e.n };
+    else if (e.t === 'plan') u.plans.push(u.plan = { ...d, from: e.day, m: e.n });
     else if (e.t === 'back') { u.backs++; u.backDays.push(e.day); u.miss = null; u.plan = null; }
     else if (e.t === 'heal') { u.breaks = Math.max(0, u.breaks - 1); u.miss = null; u.plan = null; }
     else if (e.t === 'card') u.cards[d.week] = { c: d.c, redraw: (u.cards[d.week]?.redraw || 0) + (u.cards[d.week] ? 1 : 0), ok: false };
@@ -116,7 +116,7 @@ export function duelScore(S, D) { const f = (u) => { let m = 0; if (u) for (cons
 
 /** Állomások: 7., 14., 21., 28. nap és a hónap vége. Havonta egy levél személyes, a többi és a kapu közös. */
 export const camps = (m) => [7, 14, 21, 28].filter((k) => k < LEN[m]).concat(LEN[m]);
-const OWN = [2, 1, 3, 0, 2, 3, 1, 0, 2, 1, 3, 0], TEAM = ['poszter', 'dijak', 'pillanatok', 'racs', 'ora', 'elso', 'idezet'], SELF = ['level', 'tukor', 'bizonyitek', 'meredek'];
+const OWN = [2, 1, 3, 0, 2, 3, 1, 0, 2, 1, 3, 0], TEAM = ['poszter', 'dijak', 'pillanatok', 'racs', 'ora', 'elso', 'idezet', 'raadas'], SELF = ['level', 'tukor', 'bizonyitek', 'meredek'];
 /** Hetes blokkokban kevert sorrend: minden stílus sorra kerül, de nem kiszámítható, és egymás után nem ismétlődik. */
 const KEVERT = (() => { const o = []; let h = 414; for (let b = 0; b < 6; b++) { const L = [...TEAM]; while (L.length) { h = (h * 1103515245 + 12345) >>> 0; let i = (h >>> 8) % L.length; if (L.length > 1 && L[i] === o.at(-1)) i = (i + 1) % L.length; o.push(L.splice(i, 1)[0]); } } return o; })();
 export function camp(d) {
@@ -129,3 +129,11 @@ export const arrived = (u, d) => u.first > d || complete(u, d) || u.backDays.som
 /** Kinyílt-e a levél? A személyeshez a saját napod kell, a közöshöz mindenkié. */
 export function unlocked(S, uid, d, today) { const c = camp(d); return !!c && d <= today && S.users[uid]?.first <= d && (c.own ? arrived(S.users[uid], d) : S.order.every((i) => arrived(S.users[i], d))); }
 export const points = (u, a = 0, b = 999) => { let p = 0; for (const k in u.sets) if (+k >= a && +k <= b) for (const s of u.sets[k]) p += s.n * MOVES[s.m][2]; return p; };
+
+/** Ráadás: ami a napi adagon (és a pótláson) felül van. Az úton nem visz előrébb, de a statisztikában és a pontokban számít. */
+export function bonus(u, a = 0, b = 999) {
+  let n = 0, p = 0, best = 0, day = null, days = 0, dupla = 0;
+  for (const k in u.sets) { const d = +k; if (d < Math.max(0, a, u.first) || d > b) continue; const pl = u.plans.find((x) => d >= x.from && d < x.from + x.days), kell = target(u, d) + (pl ? share(pl.m, pl.days, d - pl.from) : 0); let q = 0, x = 0;
+    for (const s of u.sets[k]) { const plus = Math.max(0, q + s.n - Math.max(kell, q)); q += s.n; x += plus; p += plus * MOVES[s.m][2]; } n += x; if (x) days++; if (x > best) { best = x; day = d; } if (q >= 2 * target(u, d)) dupla++; }
+  return { n, p, best, day, days, dupla };
+}

@@ -121,6 +121,7 @@ async function act(env, me, b, ctx) {
 /** Negyedóránként fut: esti emlékeztetők, délben pedig lezárja a tegnapi napot. */
 export async function tick(env, now = Date.now()) {
   const db = env.DB; await setup(db); const c = clock(now), day = c.day, U = await users(db); if (!U.length || day >= DAYS + 1) return;
+  if (day === 0 && c.h >= 8 && c.h < 12 && await once(db, 'ma')) await notify(env, U.map((u) => u.id), 'Ma indul', `${FIRST} vár. Nyisd meg az appot, és kezdd el.`, '/');
   const S = await sums(db, day - 8, day), sum = (u, d) => S[u.id + ':' + d] || 0;
   if (day < 0) { for (const u of U) if (u.start !== FIRST) await db.batch([db.prepare('UPDATE users SET start=? WHERE id=?').bind(FIRST, u.id), log(db, u.id, 'edit', null, null, { start: FIRST }, now)]); if (day === -1 && c.h >= 18 && await once(db, 'rajt')) await notify(env, U.map((u) => u.id), 'Holnap indul', 'Az első adag vár. Akármi van.', '/'); return; }
   for (const u of U) {

@@ -24,6 +24,8 @@ Ha a Worker össze van kötve a repóval (Settings → Builds → Connect), és 
 
 - Mindenki 50-nel indul január 1-jén, onnan naponta eggyel több. December 31-én 414.
 - Pontok: darab szorozva a nehézséggel (`MOVES` a `core.js`-ben). Fekvőtámasz 3, felülés, guggolás, kitörés 2, csípőemelés 1.
+- Ráadás: ami a napi adagon felül van, az úton nem visz előrébb (a többiek csak azt látják, hogy kész), de beleszámít az ismétlésekbe, a pontokba, a Ráadás levélbe és az érmekbe.
+- A bevezető a Beállításokból újranézhető, és január 1-jén mindenkinek egyszer újra feljön.
 - Levelek: 59 egy évben. 35 közös, 12 havi csapatkártya, 12 személyes. A közös akkor nyílik, ha aznap mindenki megcsinálta (vagy azóta visszaért), a személyes a saját napodhoz kötött. Az elosztás a `camp()` a `core.js`-ben, a kinézet és a szöveg a `levelek.js`.
 - Net nélkül is lehet írni. A telefon elteszi, és a saját idejével küldi el, legfeljebb négy napig visszamenőleg.
 - Az előző napot másnap délig lehet beírni, utána lezárul.
