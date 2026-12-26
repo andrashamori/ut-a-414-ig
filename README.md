@@ -30,6 +30,14 @@ Ha a Worker össze van kötve a repóval (Settings → Builds → Connect), és 
 - Nincs kiesés. Kihagyott napnál elszakad a kötél, utána 3, 5 vagy 7 napos visszaúton lehet visszajönni, akár többször is. Aki közben is kihagy egy napot, elölről kezdi.
 - Sérülésnél a beírásnál lehet gyakorlatot váltani. Ugyanannyi darab kell, a statisztikában külön látszik, a rekordba nem számít.
 
+## Nyelv
+
+A szövegek magyarul vannak a kódban, az angol a `public/en.js`-ben, soronként `magyar | angol`. Új szövegnél oda is kell egy sor. Ellenőrzés: `node demo/build.mjs && python3 demo/angol.py`, ez kiírja, mi maradt magyarul.
+
+## Elveszett kulcs
+
+A kulcsokat csak lenyomatként tároljuk, visszaolvasni senki nem tudja. A Csapat fülön rá kell koppintani az illetőre, majd „Elveszett a kulcsa”: ez egy 48 óráig élő, egyszer használható kódot ad.
+
 ## Ikon
 
 `python3 demo/ikonok.py` megrajzolja a választékot, `python3 demo/ikonok.py 1` beállítja az elsőt. A kint lévő iPhone-ikonok nem frissülnek maguktól, azt újra ki kell tenni.

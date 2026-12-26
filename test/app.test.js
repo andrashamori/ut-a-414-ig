@@ -62,7 +62,7 @@ test('nincs kiesés: többször is elszakadhat, és mindig van visszaút', async
   for (const d of [6, 7, 8]) { at(d, 20); await call('do', C.token, { t: 'set', day: d, n: 70 + d }); at(d + 1, 12); await tick(env, T); } u = (await state(A.token)).users[C.uid]; assert.equal(u.miss.m, 75); assert.equal(u.plan, null); inbox();
 });
 test('cseregyakorlat beleszámít, de a rekordba nem', async () => {
-  at(8, 12, 5); const b = (await state(A.token)).users[A.uid]; await call('do', A.token, { t: 'set', day: 8, n: 200, m: 2 }); const u = (await state(A.token)).users[A.uid]; assert.equal(K.done(u, 8), K.done(b, 8) + 200); assert.equal(u.max, b.max); assert.equal(u.sets[8].at(-1).m, 2); assert.equal((await call('do', A.token, { t: 'set', day: 8, n: 5, m: 9 })).s, 400); inbox();
+  at(8, 12, 5); const b = (await state(A.token)).users[A.uid]; await call('do', A.token, { t: 'set', day: 8, n: 200, m: 2 }); const u = (await state(A.token)).users[A.uid]; assert.equal(K.done(u, 8), K.done(b, 8) + 200); assert.equal(u.max, b.max); assert.equal(u.sets[8].at(-1).m, 2); assert.equal((await call('do', A.token, { t: 'set', day: 8, n: 5, m: 99 })).s, 400); inbox();
 });
 test('net nélkül írt nap utólag megérkezik, és a kötél mégsem szakadt el', async () => {
   const F = await (async () => { at(20, 9); return call('join', null, { name: 'Feri', color: 9, move: 0, code: A.invite }); })(); const T20 = at(20, 19); at(21, 12); await tick(env, T); assert.equal((await state(A.token)).users[F.uid].breaks, 1);
@@ -74,6 +74,14 @@ test('levelek: havonta egy személyes, a közös csak akkor nyílik, ha mindenki
   const ev = (id, uid, t, o) => ({ id, uid, t, at: K.START + 36e5 * 10, ...o }), S = K.reduce(K.blank(), [ev(1, 'a', 'join', { d: { name: 'A', color: 0, move: 0, start: 50 } }), ev(2, 'b', 'join', { d: { name: 'B', color: 1, move: 1, start: 50 } }), ev(3, 'a', 'set', { day: 6, n: 56 })]);
   assert.equal(K.camp(6).own, false); assert.equal(K.unlocked(S, 'a', 6, 6), false); K.reduce(S, [ev(4, 'b', 'set', { day: 6, n: 56 })]); assert.equal(K.unlocked(S, 'a', 6, 6), true);
   assert.equal(K.camp(20).own, true); K.reduce(S, [ev(5, 'a', 'set', { day: 20, n: 70 })]); assert.equal(K.unlocked(S, 'a', 20, 20), true); assert.equal(K.unlocked(S, 'b', 20, 20), false);
+});
+test('elveszett kulcs: a csapattárs egyszer használható kódot kér, és ő újra bejut', async () => {
+  const q = await call('do', A.token, { t: 'kod', to: C.uid }); assert.match(q.kod, /^[A-Z2-9]{8}$/); assert.ok(inbox().some((x) => x.who === 'C' && /belépőkód/.test(x.title)));
+  const n = await call('relog', null, { code: q.kod.toLowerCase() }); assert.equal(n.uid, C.uid); assert.equal((await call('events', C.token)).s, 401); assert.equal((await call('events', n.token)).s, 200); assert.equal((await call('relog', null, { code: q.kod })).s, 401); C.token = n.token; await call('sub', C.token, sub('C')); inbox();
+});
+test('angol nyelv: az értesítés is angolul megy, a chat szövege marad', async () => {
+  await call('do', C.token, { t: 'edit', lang: 'en' }); assert.equal((await call('events?after=0', C.token)).lang, 'en'); await call('do', A.token, { t: 'chat', text: 'Akármi van' }); await call('do', A.token, { t: 'share', title: 'egyben, új rekord', big: '40' }); const m = inbox(), c = m.filter((x) => x.who === 'C').map((x) => x.body), d = m.filter((x) => x.who === 'D').map((x) => x.body);
+  assert.deepEqual(c, ['Akármi van', 'in one go, new record']); assert.deepEqual(d, ['Akármi van', 'egyben, új rekord']);
 });
 test('kihívás, bökés, chat, lap', async () => {
   at(8, 13); const E = await call('join', null, { name: 'Edit', color: 6, move: 2, code: A.invite });
