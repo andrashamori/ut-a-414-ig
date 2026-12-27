@@ -4,7 +4,7 @@ export const LEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 export const MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
 export const MOVES = [['Fekvőtámasz', 'fekvőtámasz', 3], ['Felülés', 'felülés', 2], ['Guggolás', 'guggolás', 2], ['Kitörés', 'kitörés', 2], ['Csípőemelés', 'csípőemelés', 1], ['Térdelő fekvőtámasz', 'térdelő fekvőtámasz', 2], ['Tolódzkodás', 'tolódzkodás', 3], ['Hegymászó', 'hegymászó', 1], ['Lábemelés', 'lábemelés', 2], ['Hasprés', 'hasprés', 1]]; // a szám a nehézség, ennyi pontot ér egy darab
 export const FIRST = 50; // mindenki ennyiről indul január 1-jén
-export const VERZIO = '2026. december 27. 9:30';
+export const VERZIO = '2026. december 27. 20:00';
 export const MAIN = MOVES.length; // ennyi közül lehet belépéskor választani
 export const COLORS = [['Korall', '#ff6b57'], ['Narancs', '#ff8a3c'], ['Borostyán', '#ffb02e'], ['Nap', '#ffd84d'], ['Citrom', '#e6f04a'], ['Lime', '#b4ee3f'], ['Smaragd', '#3ddc84'], ['Menta', '#5cf0b8'], ['Türkiz', '#22d3c5'], ['Lagúna', '#2cc9f0'], ['Égbolt', '#5cb6ff'], ['Kobalt', '#5b8cff'], ['Indigó', '#8088ff'], ['Ibolya', '#a57bff'], ['Orchidea', '#cf72ff'], ['Fukszia', '#f45de0'], ['Pink', '#ff5fae'], ['Málna', '#ff5580'], ['Barack', '#ffb199'], ['Rózsa', '#ffa3c7'], ['Levendula', '#c9b6ff'], ['Jég', '#b5e3ff'], ['Pisztácia', '#c8eeb0'], ['Hó', '#f4f1ea']];
 
@@ -42,7 +42,8 @@ export function reduce(S, evs) {
       const L = u.sets[e.day] || (u.sets[e.day] = []);
       if (e.n > 0) L.push({ n: e.n, at: e.at, id: e.id, m: d.m ?? u.move });
       else { let i = L.length - 1; while (i >= 0 && L[i].n !== -e.n) i--; if (i >= 0) L.splice(i, 1); }
-      if (e.day >= 0) { u.max = 0; for (const k in u.sets) if (+k >= 0) for (const s of u.sets[k]) if (s.n > u.max && s.m === u.move) { u.max = s.n; u.maxDay = +k; } }
+      if (e.n > 0) { if (e.day >= 0 && (d.m ?? u.move) === u.move && e.n > u.max) { u.max = e.n; u.maxDay = e.day; } } // gyors út: év végén sok ezer sorozat lesz
+      else if (e.day >= 0) { u.max = 0; for (const k in u.sets) if (+k >= 0) for (const s of u.sets[k]) if (s.n > u.max && s.m === u.move) { u.max = s.n; u.maxDay = +k; } }
     } else if (e.t === 'end') u.ends[e.day] = { body: d.body, mind: d.mind };
     else if (e.t === 'miss') { if (!u.miss || u.plan) u.breaks++; u.miss = { day: e.day, m: e.n }; u.plan = null; }
     else if (e.t === 'plan') u.plans.push(u.plan = { ...d, from: e.day, m: e.n });

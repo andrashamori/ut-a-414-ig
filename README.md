@@ -66,3 +66,10 @@ A `public/core.js`-t a szerver is használja, a lezárt napokat visszamenőleg i
 - A heti díjak a `public/dijak.js`-ben vannak, soronként egy. Új díj: egy új sor, és a fordítása az `en.js`-be.
 - „Fordítás” gomb csak az idegen nyelvű üzenetnél van (`public/nyelv.js` dönti el). A chatüzeneteket a Cloudflare Workers AI fordítja (`/api/tr`), napi ingyenkerettel. Egy üzenetet nyelvenként egyszer fordít, utána a mentettet adja.
 - Közös levél legfeljebb egy hetet vár valakire (`waits` a `core.js`-ben), így nem akad el, ha valaki abbahagyja.
+
+## Indulás, Műhely, rejtett próbák
+- `public/esemenyek.js`: a három indulási kártya, négy-négy változatban. `public/uzenetek.js`: az értesítések szövege és listája.
+- Fő fiók: aki elsőként lépett be. Csak ő látja a Beállításokban a Műhelyt (változatválasztás, rejtett funkciók, próbaértesítés).
+- Új, rejtett funkció: vegyél fel egy sort az `UJ` listába az `app.js`-ben, és a kódban `if (uj('kulcs'))`. A Műhelyből engedhető ki mindenkinek.
+- Próbaapp: `/proba.html`, a csapat neveivel és kitalált adatokkal, külön tárolóval.
+- `public/rejtett.js`: havonta két rejtett próba, 24 lelet. Áttekintő oldal: `demo/attekinto.js`, az eredmény `demo/dist/attekinto/index.html`.

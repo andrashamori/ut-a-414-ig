@@ -4,7 +4,7 @@
 import * as K from './core.js';
 const HET = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'], f1 = (n) => (Math.round(n * 10) / 10).toString().replace('.', ',');
 const R = { plusz: 'M20 8v24M8 20h24', nap: 'M6 26h28M10 26a10 10 0 0 1 20 0M20 8v5M7 13l4 4M33 13l-4 4', villam: 'M22 5L9 22h9l-2 13 14-18h-9z', ora: 'M20 6a14 14 0 1 0 .01 0M20 12v9l6 4', oszlop: 'M8 30h6v-8H8zM17 30h6V16h-6zM26 30h6V10h-6z', egyen: 'M8 20h24M14 12v16M26 12v16', nyil: 'M6 20h22M20 10l10 10-10 10', hegy: 'M8 32L20 8l12 24z', buborek: 'M8 12h24v14H18l-8 7v-7H8z', fel: 'M10 30L30 10M18 10h12v12', pipa: 'M8 20l8 9 16-18', hold: 'M27 7a14 14 0 1 0 7 19 12 12 0 0 1-7-19', csesze: 'M8 14h19v10a7 7 0 0 1-7 7h-5a7 7 0 0 1-7-7zM27 17h3a4 4 0 0 1 0 8h-3M14 5v4M21 5v4', villa: 'M12 6v28M7 6v8a5 5 0 0 0 10 0V6M28 34V6c-5 3-6 9-6 15h6', csillag: 'M20 6l4 10 11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1z', kor: 'M20 7a13 13 0 1 0 .01 0', cel: 'M20 7a13 13 0 1 0 .01 0M20 15a5 5 0 1 0 .01 0', lepcso: 'M6 32h8v-8h8v-8h8V8h5', szet: 'M4 20h32M10 13l-6 7 6 7M30 13l6 7-6 7', ujj: 'M8 20h18M20 12l8 8-8 8M33 10v20', ketto: 'M9 9h14v14H9zM17 17h14v14H17z', szorzo: 'M10 10l20 20M30 10L10 30', szunet: 'M14 9v22M26 9v22', mosoly: 'M20 6a14 14 0 1 0 .01 0M14 16v1M26 16v1M13 23c4 6 10 6 14 0' };
-export function dijak({ S, a, z, d, P, num, hm }) {
+export function dijak({ S, a, z, d, P, num, hm, lista }) {
   const N = Array.from({ length: z - a + 1 }, (_, i) => a + i), wd = (q) => HET[K.dateOf(q).getUTCDay()];
   // egy ember hete: minden sorozat a maga napján, órával
   const sor = new Map(P.map((p) => [p, N.flatMap((q) => (p.v.sets[q] || []).filter((s) => K.clock(s.at).day === q).map((s) => ({ n: s.n, m: s.m, d: q, h: K.hourOf(s.at), at: s.at })))])), L = (p) => sor.get(p), db = (p, f) => L(p).filter(f).length;
@@ -46,9 +46,11 @@ export function dijak({ S, a, z, d, P, num, hm }) {
     ['Bökdöső', (p) => min(uz(p, 'poke').length, 3), (p) => `${uz(p, 'poke').length} bökés a többieknek`, R.ujj],
     ['Ő tette teljessé', (p) => min(zaro(p), 2), (p) => `${zaro(p)} napon ő volt az utolsó láncszem, és nem engedte el`, R.pipa],
   ], POT = [['Kitartás', 0, (p) => `${teljes(p).length} nap megvolt a hétből`, R.pipa], ['Munkabírás', 0, (p) => `${num(p.o.sum)} ismétlés egy hét alatt`, R.lepcso], ['Csendes erő', 0, (p) => `${p.o.sets} sorozat, szó nélkül`, R.fel]];
+  if (lista) return { A, POT }; // az áttekintőnek
   let n = 0; for (let q = 0; q < d; q++) if (K.camp(q)?.style === 'dijak') n++; // hányadik kiosztó az évben
   let r = n * 7919 + 13; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647, kev = A.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   const jo = kev.filter((x) => A.indexOf(x) % 5 !== (n + 4) % 5), used = new Set(), W = new Map(), sorrend = P.map((_, i) => P[(i + n) % P.length]); // minden kiosztón a díjak ötöde pihen, és más választ először
+  const extra = A[0], legtobb = legj(P, (p) => extra[1](p)); if (legtobb && extra[1](legtobb) >= K.target(legtobb.v, z)) { used.add(extra[0]); W.set(legtobb, extra); }
   for (const kell of [1, 2, 99]) for (const p of sorrend) { if (W.has(p) || !p.o.sets) continue; const b = jo.map((w) => [w, w[1](p)]).filter(([w, e]) => !used.has(w[0]) && e > 0 && P.filter((q) => q !== p && w[1](q) > e).length < kell)[0]; if (b) { used.add(b[0][0]); W.set(p, b[0]); } } // előbb az kap, aki tényleg első benne
   sorrend.filter((p) => p.o.sets && !W.has(p)).forEach((p, i) => W.set(p, POT[(i + n) % 3]));
   return P.filter((p) => W.has(p)).map((p) => [p, W.get(p)]);

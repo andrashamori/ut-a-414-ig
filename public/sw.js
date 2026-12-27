@@ -1,10 +1,10 @@
 // Az app net nélkül is megnyílik, és ez fogadja az értesítéseket.
-const V = 'v11', FILES = ['/', '/app.js', '/core.js', '/scenes.js', '/map.js', '/levelek.js', '/dijak.js', '/nyelv.js', '/en.js', '/style.css', '/manifest.webmanifest', '/icon-192.png', '/fonts/figtree.woff2', '/fonts/figtree-ext.woff2', '/fonts/barlow.woff2'];
+const V = 'v12', FILES = ['/', '/app.js', '/core.js', '/scenes.js', '/map.js', '/levelek.js', '/dijak.js', '/seged.js', '/esemenyek.js', '/uzenetek.js', '/rejtett.js', '/nyelv.js', '/en.js', '/style.css', '/manifest.webmanifest', '/icon-192.png', '/fonts/figtree.woff2', '/fonts/figtree-ext.woff2', '/fonts/barlow.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.pathname.startsWith('/api/') || (u.origin !== location.origin && !/fonts\.g/.test(u.host))) return;
-  const key = e.request.mode === 'navigate' ? '/' : e.request; // előbb a friss változat, net nélkül a mentett
+  const key = e.request.mode === 'navigate' && u.pathname === '/' ? '/' : e.request; // előbb a friss változat, net nélkül a mentett
   e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const c = r.clone(); caches.open(V).then((x) => x.put(key, c)); } return r; }).catch(() => caches.match(key, { ignoreSearch: true })));
 });
 self.addEventListener('push', (e) => {

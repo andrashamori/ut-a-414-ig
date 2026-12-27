@@ -1,6 +1,8 @@
 import { clock, et, target, share, weekOf, sundayOf, CARDS, hand, MOVES, COLORS, MAIN, DAYS, FIRST, camp } from '../public/core.js';
 import { en } from '../public/en.js';
 import { newVapid, send } from './push.js';
+import { ALAP, PUSH, ERT } from '../public/uzenetek.js';
+import { rejt } from '../public/rejtett.js';
 
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const bad = (m, s = 400) => J({ error: m }, s);
@@ -74,6 +76,11 @@ async function fordit(env, me, b) {
   return bad('Most nem sikerült lefordítani. Próbáld később.', 503);
 }
 
+/** Kapcsolók: melyik kártyaváltozat megy élesben, és mely új funkciókat látja mindenki. Csak a fő fiók (aki elsőként lépett be) állíthatja. */
+const kapcs = async (db) => { const r = await db.prepare("SELECT v FROM meta WHERE k='fl'").first(); return r ? JSON.parse(r.v) : {}; };
+const foe = async (db, id) => (await db.prepare("SELECT uid FROM events WHERE t='join' ORDER BY id LIMIT 1").first())?.uid === id;
+const elso = async (db, e) => PUSH[e][(await kapcs(db))['v:' + e]] || PUSH[e][ALAP[e]];
+
 async function act(env, me, b, ctx) {
   const db = env.DB, now = Date.now(), at = Number.isInteger(b.at) && b.at <= now + 6e4 && b.at > now - 4 * 864e5 && ['set', 'end', 'chat'].includes(b.t) ? Math.min(b.at, now) : now, c = clock(at), day = c.day, today = clock(now).day, t = b.t, // net nélkül írt adat a saját idejével jön
      all = await users(db), others = all.filter((u) => u.id !== me.id).map((u) => u.id), later = (p) => ctx.waitUntil(p);
@@ -87,10 +94,14 @@ async function act(env, me, b, ctx) {
     await log(db, me.id, 'set', d, n, mv === me.move ? null : { m: mv }, at).run();
     const g = target(me, d); if (me.miss === d && me.pfrom === null && was + n >= g) await db.batch([db.prepare('UPDATE users SET miss=NULL,missn=NULL,misses=misses-1 WHERE id=?').bind(me.id), log(db, me.id, 'heal', d, null, null, now)]); // utólag érkezett meg, ami megvolt
     if (was < g && was + n >= g && d === today && await once(db, `done:${me.id}:${d}`)) {
-      const S = await sums(db, d), rest = all.filter((u) => u.id !== me.id && (S[u.id + ':' + d] || 0) < target(u, d));
+      const S = await sums(db, d), rest = all.filter((u) => u.id !== me.id && !(u.miss !== null && u.pfrom === null) && d >= u.first && (S[u.id + ':' + d] || 0) < target(u, d)); // aki abbahagyta, arra nem várunk
       const fin = others.length > 0 && !rest.length;
-      const P = camp(d); if (fin) later(P && !P.own ? notify(env, others, 'Kinyílt a közös levél', 'Mindenki megérkezett az állomásra. Nyissátok meg.', '/#level', 'nap') : notify(env, others, 'Ma is tart a kötél', 'Mindenki megcsinálta a mait.', '/#csapat', 'nap'));
-      else for (const u of rest) later(notify(env, [u.id], `${me.name} megcsinálta a mait`, `Neked még ${target(u, d) - (S[u.id + ':' + d] || 0)} van hátra.`, '/', 'nap'));
+      const P = camp(d); if (fin && d === 0) { const [t1, b1] = await elso(db, 'elsonap'); later(notify(env, others, t1, b1, '/', 'nap')); }
+      else if (fin) later(P && !P.own ? notify(env, others, 'Kinyílt a közös levél', 'Mindenki megérkezett az állomásra. Nyissátok meg.', '/#level', 'nap') : notify(env, others, 'Ma is tart a kötél', 'Mindenki megcsinálta a mait.', '/#csapat', 'nap'));
+      else { // naponta legfeljebb két ilyen üzenet jön, akármekkora a csapat: az első befutónál, és ha már csak te hiányzol
+        const elsoMa = await once(db, `elso:${d}`); for (const u of rest) { const m = `eked még ${target(u, d) - (S[u.id + ':' + d] || 0)} van hátra.`;
+          if (rest.length === 1 && all.length > 2) later(notify(env, [u.id], 'Már csak te hiányzol', `Mindenki más megvan. N${m}`, '/', 'nap')); else if (elsoMa) later(notify(env, [u.id], `${me.name} megcsinálta a mait`, `Ő az első ma. N${m}`, '/', 'nap')); }
+      }
     }
   } else if (t === 'end') {
     const x = int(b.body, 0, 2), y = int(b.mind, 0, 2), d = int(b.day, -400, DAYS - 1); if (x === null || y === null || d === null || d > day || d < day - 1) return bad('Hibás válasz.');
@@ -134,9 +145,9 @@ async function act(env, me, b, ctx) {
 /** Negyedóránként fut: esti emlékeztetők, délben pedig lezárja a tegnapi napot. */
 export async function tick(env, now = Date.now()) {
   const db = env.DB; await setup(db); const c = clock(now), day = c.day, U = await users(db); if (!U.length || day >= DAYS + 1) return;
-  if (day === 0 && c.h >= 8 && c.h < 12 && await once(db, 'ma')) await notify(env, U.map((u) => u.id), 'Ma indul', `${FIRST} vár. Nyisd meg az appot, és kezdd el.`, '/');
+  if (day === 0 && c.h >= 8 && c.h < 12 && await once(db, 'ma')) { const [t, b] = await elso(db, 'indul'); await notify(env, U.map((u) => u.id), t, b, '/'); }
   const S = await sums(db, day - 8, day), sum = (u, d) => S[u.id + ':' + d] || 0;
-  if (day < 0) { for (const u of U) if (u.start !== FIRST) await db.batch([db.prepare('UPDATE users SET start=? WHERE id=?').bind(FIRST, u.id), log(db, u.id, 'edit', null, null, { start: FIRST }, now)]); if (day === -1 && c.h >= 18 && await once(db, 'rajt')) await notify(env, U.map((u) => u.id), 'Holnap indul', 'Az első adag vár. Akármi van.', '/'); return; }
+  if (day < 0) { for (const u of U) if (u.start !== FIRST) await db.batch([db.prepare('UPDATE users SET start=? WHERE id=?').bind(FIRST, u.id), log(db, u.id, 'edit', null, null, { start: FIRST }, now)]); if (day === -1 && c.h >= 16 && await once(db, 'rajt')) { const [t, b] = await elso(db, 'holnap'); await notify(env, U.map((u) => u.id), t, b, '/'); } return; }
   for (const u of U) {
     const left = target(u, day) - sum(u, day); if (left <= 0 || day >= DAYS || day < u.first) continue;
     if (c.h === 13 && u.remind > 13 && !sum(u, day) && [...u.id].reduce((q, x) => q + x.charCodeAt(0), day * 7) % 3 === 0 && await once(db, `r0:${u.id}:${day}`)) await notify(env, [u.id], 'Van fél perced?', 'Tíz darab, és elindult a mai nap.', '/', 'nap'); // ritkán, nagyjából háromnaponta
@@ -145,6 +156,7 @@ export async function tick(env, now = Date.now()) {
     if (u.pfrom !== null && u.slot !== null && c.h >= u.slot && c.h < u.slot + 2 && day < u.pfrom + u.pdays && await once(db, `p:${u.id}:${day}`)) await notify(env, [u.id], 'Ezt ígérted magadnak', `Ma ${share(u.pm, u.pdays, day - u.pfrom)} darab pótlás is jár a kötélhez.`, '/', 'terv');
   }
   if (c.h >= 8 && weekOf(day) !== weekOf(day - 1) && await once(db, `lap:${weekOf(day)}`)) await notify(env, U.map((u) => u.id), 'Új hét, új lap', 'Húzd ki a heti próbádat.', '/#probak');
+  if (c.h >= 8 && c.h < 20 && rejt(day) && await once(db, `rejt:${day}`)) await notify(env, U.filter((u) => day >= u.first).map((u) => u.id), 'Valami van a ködben', 'Rejtett próba vár a hegyen. Éjfélig a tiéd lehet.', '/#rejtett');
   const y = day - 1; if (c.h < 12 || y < 0 || !await once(db, `zar:${y}`)) return;
   for (const u of U) {
     if (y < u.first) continue; const others = U.filter((x) => x.id !== u.id).map((x) => x.id), miss = target(u, y) - sum(u, y);
@@ -178,10 +190,14 @@ export default {
         if (!env.DEV && !/(^|\.)(googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(host)) return bad('Ismeretlen értesítési szolgáltató.');
         await db.prepare('INSERT OR REPLACE INTO subs VALUES (?,?,?,?)').bind(b.endpoint, me.id, b.keys.p256dh, b.keys.auth).run();
         const n = b.quiet ? 1 : await notify(env, [me.id], 'Működik az értesítés', 'Innentől szólunk, ha kell. Akármi van.'); return J({ ok: n > 0 });
+      } else if (req.method === 'POST' && (p === '/api/flag' || p === '/api/ertproba')) {
+        if (!await foe(db, me.id)) return bad('Ezt csak a fő fiók teheti.', 403); const b = await req.json();
+        if (p === '/api/ertproba') { const x = ERT.find((q) => q[0] === b.k); return x ? J({ ok: await notify(env, [me.id], x[4], x[5], '/') > 0 }) : bad('Nincs ilyen.', 404); }
+        const k = str(b.k, 40), v = str(b.v, 10), f = await kapcs(db); if (!/^(v:(holnap|indul|elsonap)|uj:[a-z0-9]+)$/.test(k) || !/^([A-D]|be|ki)$/.test(v)) return bad('Ismeretlen művelet.'); f[k] = v; await db.prepare("INSERT OR REPLACE INTO meta VALUES ('fl',?)").bind(JSON.stringify(f)).run(); return J({ fl: f });
       } else if (req.method === 'POST' && p === '/api/tr') return await fordit(env, me, await req.json());
       else if (p !== '/api/events') return bad('Nincs ilyen.', 404);
       const after = Math.max(0, parseInt(url.searchParams.get('after') || '0', 10) || 0), r = (await db.prepare('SELECT * FROM events WHERE id>? ORDER BY id LIMIT 5000').bind(after).all()).results;
-      return J({ uid: me.id, now: Date.now(), v: env.VER?.id, more: r.length === 5000, events: r.map((e) => ({ ...e, d: e.d ? JSON.parse(e.d) : undefined })), ...(after ? {} : { invite: await meta(db, 'invite', () => code(8)), vapid: (await vapid(db)).pub, lang: (await db.prepare('SELECT v FROM meta WHERE k=?').bind('lang:' + me.id).first())?.v }) });
+      return J({ uid: me.id, fl: await kapcs(db), adm: await foe(db, me.id), now: Date.now(), v: env.VER?.id, more: r.length === 5000, events: r.map((e) => ({ ...e, d: e.d ? JSON.parse(e.d) : undefined })), ...(after ? {} : { invite: await meta(db, 'invite', () => code(8)), vapid: (await vapid(db)).pub, lang: (await db.prepare('SELECT v FROM meta WHERE k=?').bind('lang:' + me.id).first())?.v }) });
     } catch (e) { console.error(e); return bad('Váratlan hiba. Próbáld újra.', 500); }
   },
   async scheduled(ev, env, ctx) { ctx.waitUntil(tick(env, ev.scheduledTime)); },

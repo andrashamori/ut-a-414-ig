@@ -56,7 +56,7 @@ Az utolsó sorozatod legyen a legnagyobb.|Make your last set the biggest.
 Végezz legfeljebb négy sorozatból.|Finish in four sets or fewer.
 Bökj meg valakit, aki még nem végzett.|Nudge someone who isn't done yet.
 Csinálj tízzel többet a kelleténél.|Do ten more than you have to.
-Végezz 18 óra előtt.|Finish before 6 pm.
+Csinálj ma négy egyforma sorozatot.|Do four identical sets today.
 Kékes: *|Kékes: $1
 A heted|Your week
 Bemelegítés|Warm-up
@@ -306,7 +306,6 @@ Első ráadás|First extra
 Száz ráadás|A hundred extra
 Ezer ráadás|A thousand extra
 Dupla nap|Double day
-Ennyit nem kellett volna.|You didn't have to do these.
 * a legnagyobb ráadást * nyomta: +#.|$1's biggest extra: +$3 ($2).
 ismétlés ráadásként a héten|extra reps this week
 A legtöbb: *, +#|Most: $1, +$2
@@ -317,7 +316,6 @@ Ebből # ráadás volt. Azt senki nem kérte.|$1 of them were extra. Nobody aske
 Ami a napi adagon felül van. Az úton nem visz előrébb, de a pontodba és a statisztikádba beleszámít.|Anything beyond your daily number. It doesn't move you further on the path, but it counts in your points and stats.
 A nehezebb többet ér.|Harder is worth more.
 Az úton mindenki egyszerre halad. A pont csak azt mutatja, ki mennyit tett bele.|Everyone moves along the path together. Points just show how much each of you put in.
-Ma indul. Menj végig rajta még egyszer.|It starts today. Go through this once more.
 Bevezető újranézése|Watch the intro again
 Ma indul|It starts today
 Valami furcsa? Küldj egy képet.|Something off? Send a picture.
@@ -670,7 +668,6 @@ Mind itt vagytok.|You're all here.
 ismétlés egy hét alatt, együtt|reps in one week, together
 Legkorábban: *, *|Earliest: $1, $2
 A villám: aznap semmi kedve nem volt. Ez # ilyen nap, és mind megvan.|Lightning: zero motivation that day. That's $1 of those, all done.
-Egyszer sem mondtátok, hogy semmi kedvetek. Lesz ilyen is.|Not once did you say you had zero motivation. Those days will come.
 Ki melyik nap végzett|Who finished on which day
 nap megvolt|days done
 nap megvolt a héten|days done this week
@@ -884,8 +881,6 @@ Ki nyom # egyben? Nézd meg, és döntsd el.|Who can do $1 in one go? Take a loo
 * most kihagyja|$1 passes this time
 Indul a párbaj, vasárnap estig tart.|The duel is on until Sunday night.
 Hívd ki máskor.|Challenge them another time.
-Holnap indul|It starts tomorrow
-Az első adag vár. Akármi van.|The first number is waiting. No matter what.
 Tíz darab, és elindult a mai nap.|Ten reps and today is on its way.
 Még # van hátra|$1 to go
 # órád van. Kezdd el egy kis sorozattal.|You have $1 hours. Start with a small set.
@@ -1012,6 +1007,192 @@ Az iPhone-on ezt egy gomb nem teheti meg helyetted. Három koppintás:|On iPhone
 Három koppintás, és kint van:|Three taps and it's there:
 Töltődik…|Downloading…
 Pár másodperc, és ott az ikon a telefonodon.|A few seconds and the icon is on your phone.
+Holnap indul. Fuss át rajta még egyszer.|It starts tomorrow. Run through it once more.
+Ma indul. Fuss át rajta még egyszer.|It starts today. Run through it once more.
+Holnap kezdünk|We start tomorrow
+Holnap kezdünk.|We start tomorrow.
+Megvan a névsor. Mindenki számít rád.|The line-up is set. Everyone is counting on you.
+Egy kötélen vagytok. Nézd meg, kivel.|You're on one rope. See who with.
+Éjfélkor indul. Már csak pár óra.|It starts at midnight. Just a few hours left.
+Utolsó este a táborban. Gyere a tűzhöz.|Last night at camp. Come to the fire.
+50 vár. Ezt te ígérted magadnak.|50 to do. You promised this to yourself.
+50 vár. Légy az az egy a százból.|50 to do. Be the one in a hundred.
+50 vár. Írd alá, és kezdd el.|50 to do. Sign it and start.
+50 vár. Az első lépés a legkisebb.|50 to do. The first step is the smallest.
+Szép volt, csapat|Well done, team
+Szép volt, csapat.|Well done, team.
+Közösen megtettétek az első lépést.|You took the first step together.
+Bezárult az első kör. Mindenki megvan.|The first circle is closed. Everyone made it.
+Egy nap megvan a 365-ből.|One day down out of 365.
+Mindenki befutott. Nézd meg, ki mikor.|Everyone's in. See who finished when.
+Mindenki számít rád. És te is rájuk.|Everyone is counting on you. And you on them.
+Holnap az első ötven vár.|The first fifty are waiting tomorrow.
+Készen állok|I'm ready
+* vagytok egy kötélen. Ha te tartod, a többiek is tartják.|$1 of you on one rope. If you hold on, so do the others.
+A kötél készen áll. Holnap te is.|The rope is ready. Tomorrow, so are you.
+Tartom|I'm holding on
+Még ennyi van éjfélig|Time left until midnight
+Éjfél után már nincs „majd holnap”. Csak ma van, és ötven ismétlés.|After midnight there's no “tomorrow”. Just today, and fifty reps.
+Várom|I'm in
+Utolsó este a táborban.|Last night at camp.
+Holnap kezdünk. Ötven vár rád. Aludj jól.|We start tomorrow. Fifty are waiting for you. Sleep well.
+Holnap kezdünk. Ötven vár rád, és még # ember. Aludj jól.|We start tomorrow. Fifty reps are waiting for you, and $1 more people. Sleep well.
+Holnap találkozunk|See you tomorrow
+Ezt nem a csapatnak ígérted.|You didn't promise this to the team.
+Nem is az appnak.|Or to the app.
+Magadnak.|To yourself.
+Amit magadnak ígérsz, azt megcsinálod. Akármi van. Ezen múlik minden más is.|What you promise yourself, you do. No matter what. Everything else depends on it.
+Kezdem|Let's start
+Ma sokan fogadnak meg valamit.|Today many people make a promise.
+Kevesen viszik végig.|Few see it through.
+Légy az az egy a százból.|Be the one in a hundred.
+Nem attól leszel az, hogy erősebb vagy. Attól, hogy amit megígértél magadnak, azt megcsinálod. Akármi van.|Not because you're stronger. Because what you promised yourself, you do. No matter what.
+Az leszek|I will be
+2027. január 1.|January 1, 2027
+Én, *, megígérem magamnak, hogy idén minden nap megcsinálom.|I, $1, promise myself that I'll do it every single day this year.
+Fáradtan is. Rossz napon is. Kedv nélkül is. Nem azért, mert valaki számon kéri, hanem mert ezt mondtam.|Tired. On bad days. Without motivation. Not because someone is checking, but because I said so.
+Aláírom|I sign
+Egy nap alatt semmi nem látszik.|In one day, nothing shows.
+„Majd holnap”|“Maybe tomorrow”
+365 nap alatt minden.|In 365 days, everything.
+Ma csak az első lépcső a dolgod. Te megígérted, úgyhogy meg is csinálod. Akármi van.|Today your only job is the first step. You promised, so you'll do it. No matter what.
+Az első lépcső|The first step
+Közösen megtettük az első lépést.|We took the first step together.
+Az első lépés megvan.|The first step is done.
+Együtt # ismétlés.|$1 reps together.
+Volt, akinek könnyen ment, volt, akinek nem. De senki nem hiányzik a képről.|Some had it easy, some didn't. But nobody is missing from the picture.
+Holnap jön a következő.|The next one comes tomorrow.
+Holnap folytatjuk|We go on tomorrow
+Megcsináltad.|You did it.
+Mindketten megcsináltátok.|Both of you did it.
+Mindhárman megcsináltátok.|All three of you did it.
+Mind a négyen megcsináltátok.|All four of you did it.
+Mind az öten megcsináltátok.|All five of you did it.
+Mind a hatan megcsináltátok.|All six of you did it.
+Mind a heten megcsináltátok.|All seven of you did it.
+Mind a nyolcan megcsináltátok.|All eight of you did it.
+Mind a kilencen megcsináltátok.|All nine of you did it.
+Mind a tízen megcsináltátok.|All ten of you did it.
+Mind a tizenegyen megcsináltátok.|All eleven of you did it.
+Mind a tizenketten megcsináltátok.|All twelve of you did it.
+Az első lépés közös volt. A többi is az lesz.|We took the first step together. The rest will be the same.
+Egyszerre csak ennyi a dolgunk: egy nap. Ezt ma közösen megcsináltuk.|That's all we ever have to do: one day. Today we did it together.
+Holnap 51.|51 tomorrow.
+Holnap 51|51 tomorrow
+Mindenki befutott.|Everyone's in.
+Volt, aki korán, volt, aki későn. De az első lépést mind megtettük.|Some early, some late. But we all took the first step.
+éjfélig|by midnight
+kilencen|nine of you
+tízen|ten of you
+tizenegyen|eleven of you
+tizenketten|twelve of you
+Kilencen|Nine
+Tízen|Ten
+Tizenegyen|Eleven
+Tizenketten|Twelve
+Ő az első ma. Neked még # van hátra.|First one today. You have $1 left.
+Már csak te hiányzol|Only you are missing
+Mindenki más megvan. Neked még # van hátra.|Everyone else is done. You have $1 left.
+Ennyivel mentetek túl a célon.|That's how far past the target you went.
+* a legnagyobbat * nyomta: +#. Ez már nem kötelesség, ez akarat.|$1 did the biggest one $2: +$3. That's not duty anymore, that's will.
+Ebből # ráadás volt. Azt magadtól tetted hozzá.|$1 of those were extra. You added them on your own.
+Hét nap, hét pipa. Egy sem maradt el.|Seven days, seven ticks. Not one missed.
+Erre a rácsra gondoljatok, amikor egyszer semmi kedvetek nem lesz.|Think of this grid on a day when you have zero motivation.
+volt a legkorábbi kezdés, *|was the earliest start, by $1
+# sorozatból|from $1 sets
+Ismétlés egy hét alatt|Reps in one week
+Repülők útja|Flight path
+Ejtőernyős világrekord|Skydiving world record
+Világűr határa|Edge of space
+Már magasabb, mint a repülők útja.|Already higher than where planes fly.
+Már magasabb, mint az ejtőernyős világrekord.|Already higher than the skydiving world record.
+Már magasabb, mint a világűr határa.|Already higher than the edge of space.
+Ezt csak te látod|Only you can see this
+Az első lépés közös volt.|We took the first step together.
+A többi is az lesz.|The rest will be the same.
+Volt, akinek könnyen ment, volt, akinek nem.|Some had it easy, some didn't.
+De senki nem hiányzik a képről.|But nobody is missing from the picture.
+Volt, aki korán, volt, aki későn.|Some early, some late.
+De az első lépést mind megtettük.|But we all took the first step.
+Egyszerre csak ennyi a dolgunk: egy nap.|That's all we ever have to do: one day.
+Ezt ma közösen megcsináltuk.|Today we did it together.
+Ketten|Two
+Hárman|Three
+Négyen|Four
+Öten|Five
+Hatan|Six
+Heten|Seven
+Nyolcan|Eight
+Iránytű|Compass
+Régi kulcs|Old key
+Kristály|Crystal
+Viharlámpás|Storm lantern
+Csigakövület|Fossil shell
+Sastoll|Eagle feather
+Rézharang|Copper bell
+Farkasnyom|Wolf print
+Karabiner|Carabiner
+Homokóra|Hourglass
+Hópehely|Snowflake
+Jégcsákány|Ice axe
+Távcső|Spyglass
+Patkó|Horseshoe
+Amulett|Amulet
+Csillagkő|Star stone
+Térképdarab|Piece of a map
+Kulacs|Canteen
+Pajzs|Shield
+Holdkő|Moonstone
+Aranyrög|Gold nugget
+Gyűrű|Ring
+Korona|Crown
+Csúcszászló|Summit flag
+Csinálj ma legalább hat sorozatot.|Do at least six sets today.
+Az utolsó sorozatod legyen a mai legnagyobb.|Make your last set the biggest one today.
+Írj egy mondatot a csapatnak a mai napodról.|Write the team one sentence about your day.
+Végezz legfeljebb négy sorozatból.|Finish in four sets at most.
+Csinálj legalább két különböző gyakorlatot.|Do at least two different exercises.
+Végezz 18 óra előtt.|Finish before 6 pm.
+Csinálj három sorozatot egy órán belül.|Do three sets within one hour.
+Pontosan annyit csinálj, amennyi kell. Se többet, se kevesebbet.|Do exactly the target. No more, no less.
+Pontosan annyit csinálj, amennyi kell.|Do exactly the target.
+Se többet, se kevesebbet.|No more, no less.
+Minden sorozatod legyen legalább tíz.|Make every set at least ten.
+Legyen egy sorozatod reggel 7 előtt vagy este 9 után.|Do a set before 7 am or after 9 pm.
+Megcsináltad.|You did it.
+Valami van a ködben|Something in the fog
+Rejtett próba vár a hegyen. Éjfélig a tiéd lehet.|A hidden challenge is waiting on the mountain. It can be yours until midnight.
+Rejtett próba vár a hegyen. Éjfélig a tiéd lehet, ami ott van.|A hidden challenge is waiting on the mountain. What's there can be yours until midnight.
+Aznap derül ki, mit kér tőled. Éjfélig lesz rá időd, és ha megcsinálod, egy lelet a tiéd.|You'll find out that day. You'll have until midnight, and if you do it, you keep a find.
+A tiéd, *|Yours, $1
+Rejtett próba|Hidden challenge
+*. Éjfélig lehet a tiéd.|$1. Yours until midnight.
+Mit kell tennem?|What do I have to do?
+Ez most elment|This one got away
+Ezt kérte: *|It asked: $1
+Csak a tiéd|Only yours
+Megtaláltad|You found it
+lelet a tiéd|finds are yours
+van még hátra, éjfélig|left, until midnight
+és egy lelet, # / 24|and a find, $1 / 24
++50 pont|+50 points
+pont|points
+Megcsinálom|I'll do it
+Leletek|Finds
+Havonta kétszer rejtett próba vár a hegyen. Aznap éjfélig teljesítheted, és egy lelet meg 50 pont jár érte.|Twice a month a hidden challenge waits on the mountain. You have until midnight, and it earns you a find and 50 points.
+Még nincs meg|Not found yet
+Első lelet|First find
+Tizenkét lelet|Twelve finds
+Minden lelet|All finds
+Csak neked szól. Menj fel érte a hegyre.|It's just for you. Go up the mountain for it.
+Mindannyian megérkeztetek. Menj fel érte a hegyre.|You all made it. Go up the mountain for it.
+Menj fel érte a hegyre.|Go up the mountain for it.
+Felveszem a levelet|Pick up the letter
+Ha minden ismétlés tíz centi lenne, január 1. óta # métert másztatok volna. Már magasabb, mint a repülők útja. Ez * Everest egymáson.|If every rep were ten centimetres, you'd have climbed $1 metres since January 1. Higher than planes fly, or $2 Everests stacked.
+Ha minden ismétlés tíz centi lenne, január 1. óta # métert másztatok volna. Már magasabb, mint az ejtőernyős világrekord. Ez * Everest egymáson.|If every rep were ten centimetres, you'd have climbed $1 metres since January 1. Higher than the skydiving record, or $2 Everests stacked.
+Ha minden ismétlés tíz centi lenne, január 1. óta # métert másztatok volna. Már magasabb, mint a világűr határa. Ez * Everest egymáson.|If every rep were ten centimetres, you'd have climbed $1 metres since January 1. Past the edge of space, or $2 Everests stacked.
+Hét nap.|Seven days.
+No matter|No matter
 `;
 const HO = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'], MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], mo = (h) => MO[HO.indexOf(h.toLowerCase())];
 const EX = new Map(), PT = []; for (const l of T.split('\n')) { const i = l.indexOf('|'); if (i < 1) continue; const h = l.slice(0, i), e = l.slice(i + 1); if (!/[*#]/.test(h)) EX.set(h, e); else PT.push([new RegExp('^' + h.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '(.+?)').replace(/#/g, '(\\d[\\d\\u00a0 ]*)(?:-[a-záéíóöőúüű]+)?') + '$'), e, h.replace(/[*#]/g, '').length]); } PT.sort((a, b) => b[2] - a[2]);

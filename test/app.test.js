@@ -6,6 +6,10 @@ import crypto from 'node:crypto';
 import * as ece from 'http_ece';
 import { DatabaseSync } from 'node:sqlite';
 import worker, { tick } from '../src/worker.js';
+import { stilus } from '../public/levelek.js';
+import { ERT, PUSH } from '../public/uzenetek.js';
+import { en } from '../public/en.js';
+import { rejt, NAPOK, LELET, PROBAK, leletek } from '../public/rejtett.js';
 import { nyelve } from '../public/nyelv.js';
 import * as K from '../public/core.js';
 
@@ -139,3 +143,30 @@ test('naptár: hónapok, hetek, óraátállítás', () => {
   assert.deepEqual([K.clock(Date.UTC(2027, 6, 1, 21, 59)).day, K.clock(Date.UTC(2027, 6, 1, 22, 1)).day], [181, 182]);
 });
 test.after(async () => { Date.now = real; box.close(); });
+
+test('indulás: december 31-én 16 órakor üzenet, az első nap végén közös üzenet, a fő fiók választ változatot', async () => {
+  const sq2 = new DatabaseSync(':memory:'), st2 = (q, a = []) => ({ bind: (...x) => st2(q, x), first: async () => sq2.prepare(q).get(...a) ?? null, all: async () => ({ results: sq2.prepare(q).all(...a) }), run: async () => ({ meta: { changes: Number(sq2.prepare(q).run(...a).changes) } }) });
+  const mod = await import('../src/worker.js?uj'), e2 = { ...env, DB: { prepare: (q) => st2(q), batch: async (L) => { const o = []; for (const x of L) o.push(await x.run()); return o; } } };
+  const hiv = async (path, tok, body) => { const r = await mod.default.fetch(new Request('https://x.dev/api/' + path, { method: body ? 'POST' : 'GET', headers: tok ? { authorization: 'Bearer ' + tok } : {}, body: body && JSON.stringify(body) }), e2, ctx); await Promise.all(waits.splice(0)); return { s: r.status, ...(await r.json()) }; };
+  at(-4, 12); inbox(); const U = []; for (const [i, n] of ['Andris', 'Dani', 'Koni', 'Zsuzsa', 'Bence'].entries()) { const q = await hiv('join', null, { name: n, color: i, move: 0, code: U[0]?.invite }); U.push(q); await hiv('sub', q.token, sub('E' + i)); } inbox();
+  const [a, b, c, d, e] = U; assert.equal((await hiv('events', a.token)).adm, true); assert.equal((await hiv('events', b.token)).adm, false);
+  assert.equal((await hiv('flag', b.token, { k: 'v:holnap', v: 'D' })).s, 403); assert.equal((await hiv('flag', a.token, { k: 'v:holnap', v: 'Z' })).s, 400); assert.deepEqual((await hiv('flag', a.token, { k: 'v:holnap', v: 'D' })).fl, { 'v:holnap': 'D' }); assert.equal((await hiv('events', b.token)).fl['v:holnap'], 'D');
+  assert.equal((await hiv('ertproba', a.token, { k: 'r2' })).ok, true); assert.deepEqual(inbox().map((x) => x.who), ['E0']);
+  at(-1, 15, 45); await mod.tick(e2, T); assert.equal(inbox().length, 0); at(-1, 16, 0); await mod.tick(e2, T); await mod.tick(e2, T); let m = inbox(); assert.equal(m.length, 5); assert.equal(m[0].title, 'Holnap kezdünk'); assert.match(m[0].body, /tűzhöz/);
+  at(0, 9); await mod.tick(e2, T); assert.equal(inbox().length, 5); const kesz = async (u) => { await hiv('do', u.token, { t: 'set', day: 0, n: 50 }); return inbox(); };
+  m = await kesz(b); assert.equal(m.length, 4); assert.match(m[0].body, /első ma/); assert.equal((await kesz(c)).length, 0); assert.equal((await kesz(d)).length, 0); // öt embernél sem jön öt üzenet
+  m = await kesz(e); assert.deepEqual(m.map((x) => [x.who, x.title]), [['E0', 'Már csak te hiányzol']]); m = await kesz(a); assert.equal(m.length, 4); assert.equal(m[0].title, 'Szép volt, csapat');
+});
+test('ráadás: ha valaki egy teljes napi adaggal többet csinál a héten, a közös levél erről szól', () => {
+  const E = [], ev = (u, t, d, o = {}) => E.push({ id: E.length + 1, uid: u, t, day: d, at: K.START + Math.max(0, d) * K.DAY + 36e5 * 12, ...o }); for (const u of ['a', 'b']) ev(u, 'join', 0, { d: { name: u, color: 0, move: 0, start: 50 } });
+  const q = Array.from({ length: 60 }, (_, d) => d).filter((d) => K.camp(d) && !K.camp(d).own && !K.camp(d).gate && K.camp(d).style !== 'raadas'); for (let d = 0; d < 60; d++) for (const u of ['a', 'b']) ev(u, 'set', d, { n: 50 + d + (u === 'a' && q.slice(1, 3).some((x) => d <= x && d > x - 3) ? 60 : 0) });
+  const S = K.reduce(K.blank(), E); assert.equal(stilus(S, q[0]), K.camp(q[0]).style); assert.equal(stilus(S, q[1]), 'raadas'); assert.equal(stilus(S, q[2]), K.camp(q[2]).style); // kétszer egymás után nem
+});
+test('minden értesítésminta szövege ismerős az angol változatnak is', () => { for (const [, , , , c, s] of ERT) for (const x of [c, s]) if (/[áéíóöőúüű]/i.test(x) && !/garázsban/.test(x)) assert.ok(!/[íóöőúüű]/i.test(en(x)), x + ' -> ' + en(x)); for (const e of Object.values(PUSH)) for (const v of Object.values(e)) for (const x of v) assert.notEqual(en(x), x); });
+
+test('rejtett próbák: 24 nap, 24 lelet, mindegyik teljesíthető, és csak aznap', () => {
+  assert.equal(NAPOK.length, 24); assert.equal(LELET.length, 24); assert.equal(new Set(NAPOK.map((d) => rejt(d).i)).size, 24); assert.equal(PROBAK.length, 12);
+  const jatek = (kesobb) => { let id = 0; const E = [], ev = (t, d, h, o = {}) => E.push({ id: ++id, uid: 'a', t, day: d, at: K.START + (d + kesobb) * K.DAY + (h - 1) * 36e5, ...o }); E.push({ id: ++id, uid: 'a', t: 'join', at: K.START, d: { name: 'a', color: 0, move: 0, start: 50 } });
+    for (const d of NAPOK) { const g = 50 + d, i = rejt(d).i % 12, q = Math.floor(g / 3); ev('chat', d, 9, { d: { text: 'Megvan a mai nap is.' } }); ev('poke', d + kesobb, 9 - 24 * kesobb, { d: { to: 'b' } }); const S = i === 9 ? [q, q, g - 2 * q] : i === 0 ? Array(6).fill(Math.ceil(g / 6)) : i === 7 ? Array(4).fill(Math.ceil(g / 4)) : [q, q, g - 2 * q + 12]; S.forEach((n, j) => ev('set', d, 5 + j * .3, { n, d: j === 1 ? { m: 2 } : undefined })); } return leletek(K.reduce(K.blank(), E), K.reduce(K.blank(), E).users.a, 364).length; };
+  T = K.START + 400 * K.DAY; assert.equal(jatek(0), 24); assert.equal(jatek(1), 0); // másnap beírva már nem jár
+});
