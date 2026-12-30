@@ -73,3 +73,4 @@ A `public/core.js`-t a szerver is használja, a lezárt napokat visszamenőleg i
 - Új, rejtett funkció: vegyél fel egy sort az `UJ` listába az `app.js`-ben, és a kódban `if (uj('kulcs'))`. A Műhelyből engedhető ki mindenkinek.
 - Próbaapp: `/proba.html`, a csapat neveivel és kitalált adatokkal, külön tárolóval.
 - `public/rejtett.js`: havonta két rejtett próba, 24 lelet. Áttekintő oldal: `demo/attekinto.js`, az eredmény `demo/dist/attekinto/index.html`.
+- `public/napkelte.js`: az új kezdőlap teteje (gyűrű, napkelte, csapat a kötélen). Rejtett funkció, kulcsa `uj:napkelte`: a fő fiók látja, a csapat a Műhelyben kapja meg.

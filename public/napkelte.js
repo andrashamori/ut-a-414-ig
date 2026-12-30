@@ -1,0 +1,31 @@
+// A kezdőlap teteje: a napi gyűrűbe a saját színedben kel fel a nap a hegyek mögül. A csapat egyforma méretben lóg alatta a kötélen.
+import * as K from './core.js';
+import { esc, col, ini } from './seged.js';
+import { land, INK, mix } from './scenes.js';
+const FEL = 110, KY = 140, R = 124, NAP = 111, C = 2 * Math.PI * R, hely = (p) => FEL + 392 - Math.max(0, Math.min(1, p)) * (392 - KY); // a nap közepe: 0 = a hegy mögött, 1 = pontosan a gyűrűben
+const meret = (t) => [0, 166, 166, 124, 94, 76][String(t).length] || 64, kot = (S) => Math.ceil(S / (S > 6 ? 2 : 1));
+/** Egy társ: gyűrű, amíg gyűlik neki, teli nap, ha kész. Senki nem nagyobb a másiknál. */
+function tars(x, d, pre) {
+  const kesz = pre || K.complete(x, d), p = Math.min(1, K.done(x, d) / K.target(x, d)), c = K.active(x) ? col(x) : '#6c787e', t = pre ? ini(x) : K.done(x, d), ir = (f) => `<text x="24" y="31" text-anchor="middle" font-size="${String(t).length > 2 ? 18 : 20}" fill="${f}">${t}</text>`;
+  if (kesz) return `<svg width="48" height="48" viewBox="0 0 48 48" ${pre ? 'aria-hidden="true"' : 'role="img" aria-label="kész"'}><circle cx="24" cy="24" r="24" fill="${c}"/>${pre ? ir(INK) : `<path d="M14.500 24.500l6.500 6.500L34 17" fill="none" stroke="${INK}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>`}</svg>`;
+  return `<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#0f1417"/><circle cx="24" cy="24" r="21" fill="none" stroke="#fff" stroke-opacity=".17" stroke-width="5"/>${p > 0 ? `<circle cx="24" cy="24" r="21" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="${p * 100} 100" transform="rotate(-90 24 24)"/>` : ''}${ir('#fff')}</svg>`;
+}
+export function napkelte(u, O, d, sk, sd, szoveg) {
+  const pre = d < 0, g = K.goal(u, d), q = K.done(u, d), kor = pre ? Math.max(.04, 1 + d / 31) : Math.min(1, q / g.all), p = pre ? .3 : kor, sz = pre ? -d : q, c = col(u), f = meret(sz), cy = hely(p), n = O.length, m = kot(n), sor = n ? [O.slice(0, m), O.slice(m)].filter((x) => x.length) : [[]];
+  const szam = (fill) => `<text data-sz x="187.500" y="${FEL + KY + f * .35}" font-size="${f}" text-anchor="middle" fill="${fill}">${sz}</text>`;
+  return `<div class="nk" style="height:${330 + sor.length * 86}px"><div class="nktaj"><svg viewBox="0 0 375 560" width="375" height="560" aria-hidden="true" data-nk="${p}|${kor}|${sz}|${pre ? 1 : 0}"><defs><clipPath id="nkc"><circle data-nap cx="187.500" cy="${cy}" r="${NAP}"/></clipPath><radialGradient id="nkr"><stop offset=".35" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><linearGradient id="nkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(c, '#ffffff', .5)}"/><stop offset=".85" stop-color="${c}"/></linearGradient><linearGradient id="nks" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#100e28" stop-opacity="0"/><stop offset=".35" stop-color="#100e28" stop-opacity=".5"/><stop offset="1" stop-color="#0b0f11" stop-opacity=".6"/></linearGradient></defs>
+<circle cx="187.500" cy="${FEL + KY}" r="${R}" fill="#0b1013" fill-opacity=".26"/><circle data-nap cx="187.500" cy="${cy}" r="236" fill="url(#nkr)"/><circle data-nap cx="187.500" cy="${cy}" r="${NAP}" fill="url(#nkg)"/>${land(sk, sd, { y: FEL + 292, step: 34, n: 6, amp: 12, front: false })}<rect x="-220" y="${FEL + 254}" width="832" height="300" fill="url(#nks)"/>
+<circle cx="187.500" cy="${FEL + KY}" r="${R}" fill="none" stroke="#15101f" stroke-opacity=".55" stroke-width="21"/><circle cx="187.500" cy="${FEL + KY}" r="${R}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="12"/><circle data-kor cx="187.500" cy="${FEL + KY}" r="${R}" fill="none" stroke="${mix(c, '#ffffff', .12)}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${kor * C} ${C * 2}" stroke-opacity="${kor > 0 ? 1 : 0}" transform="rotate(-90 187.500 ${FEL + KY})"/>
+<g class="nksz">${szam('#fff')}<g clip-path="url(#nkc)">${szam(INK)}</g></g></svg></div>
+<button class="nkgomb" data-a="log" aria-label="Új sorozat beírása"></button><p class="nkfel b">${szoveg}</p>${sor.map((S, j) => { const k = Math.max(1, S.length); return `<div class="nkkot" style="top:${326 + j * 86}px"><div class="nkk"><svg viewBox="0 0 375 40" width="375" height="40" aria-hidden="true"><path d="M-140 -14Q187.500 50 515 -14" fill="none" stroke="#f3ead9" stroke-width="3.500" ${n ? '' : 'stroke-dasharray="4 8" stroke-opacity=".6"'}/></svg></div>${n ? S.map((x, i) => { const t = (i + .5) / k; return `<button data-a="who|${x.id}" aria-label="${esc(x.name)}" style="left:${i / k * 100}%;width:${100 / k}%;top:${(16 * 4 * t * (1 - t) - 12).toFixed(1)}px">${tars(x, d, pre)}<span class="b">${esc(x.name)}</span></button>`; }).join('') : `<button data-a="invite" style="left:calc(50% - 70px);width:140px;top:4px"><span class="nkplusz n">+</span><span class="b">Meghívok</span></button>`}</div>`; }).join('')}</div>`;
+}
+let most = null, raf = 0;
+/** Rajzolás után: a nap, a gyűrű és a szám az előző állásból mozdul az újba. */
+export function mozdul(base, maradt) {
+  cancelAnimationFrame(raf); const s = base.querySelector('[data-nk]'); if (!s) { most = null; return; }
+  const [p, k, z, pre] = s.dataset.nk.split('|').map(Number), a = maradt && most ? most : [0, 0, pre ? z : 0], b = [p, k, z]; most = b;
+  if (a.every((x, i) => x === b[i]) || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const nap = s.querySelectorAll('[data-nap]'), kor = s.querySelector('[data-kor]'), sz = s.querySelectorAll('[data-sz]'), t0 = performance.now(), ms = maradt ? 1300 : 1500;
+  const lep = (t) => { const x = Math.max(0, Math.min(1, (t - t0) / ms)), y = 1 - (1 - x) ** 3, v = a.map((w, i) => w + (b[i] - w) * y), n = String(Math.round(v[2])), f = meret(n); most = v; nap.forEach((e) => e.setAttribute('cy', hely(v[0]))); kor.setAttribute('stroke-dasharray', `${v[1] * C} ${C * 2}`); kor.setAttribute('stroke-opacity', v[1] > .002 ? 1 : 0); sz.forEach((e) => { e.textContent = n; e.setAttribute('font-size', f); e.setAttribute('y', FEL + KY + f * .35); }); if (x < 1) raf = requestAnimationFrame(lep); else most = b; };
+  lep(t0); raf = requestAnimationFrame(lep);
+}
