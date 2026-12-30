@@ -18,6 +18,6 @@ writeFileSync('demo/dist/attekinto/index.html', `<!DOCTYPE html>
 // Kezdőlap-változatok: demo/dist/koncepcio/index.html
 mkdirSync('demo/dist/koncepcio', { recursive: true }); execFileSync('npx', ['esbuild', 'demo/koncepcio.js', '--bundle', '--format=esm', '--target=es2022', '--charset=utf8', '--outfile=demo/dist/b.js', '--log-level=error'], { stdio: 'inherit' });
 writeFileSync('demo/dist/koncepcio/index.html', `<!DOCTYPE html>
-<html lang="hu"><head><meta charset="utf-8"><title>Kezdőlap, öt változat</title>
-<meta name="claude:search" content="Öt változat egy közös napi kihívás appjának kezdőlapjára. Mindegyikben minden csapattag egyforma helyet kap: körben, közös gyűrűn, mászófalon, sorokban vagy egyforma gyűrűkben. Állítható a létszám és a napszak. Sötét, telefonkeretes képek.">
+<html lang="hu"><head><meta charset="utf-8"><title>Kezdőlap, három új változat</title>
+<meta name="claude:search" content="Három változat egy közös napi kihívás appjának kezdőlapjára. A saját szám óriási, a csapat vékony, egyforma sorban áll alatta: nagy gyűrűvel és kötéllel, a hegyek közé állított számmal vagy felkelő nappal. Állítható a létszám és a nap.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}\n${r('demo/koncepcio.css', 'utf8')}</style></head><body><div id="oldal"></div><script type="module">${r('demo/dist/b.js', 'utf8').replace(/<\/script/g, '<\\/script')}</script></body></html>`); rmSync('demo/dist/b.js');
