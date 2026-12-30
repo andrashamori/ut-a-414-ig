@@ -14,3 +14,10 @@ writeFileSync('demo/dist/attekinto/index.html', `<!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8"><title>No Matter What, áttekintő</title>
 <meta name="claude:search" content="Egy 365 napos közös kihívás appjának áttekintője. Megmutatja az összes levelet, díjat, érmet és értesítést, és azt, mikor és kinek járnak. Szimulátorral állítható a csapat létszáma és a nap, és látszik, hogyan alkalmazkodnak a kártyák. Sötét, telefonkeretes képekkel.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}\n${r('demo/attekinto.css', 'utf8')}</style></head><body><div id="oldal"></div><script type="module">${r('demo/dist/b.js', 'utf8').replace(/<\/script/g, '<\\/script')}</script></body></html>`); rmSync('demo/dist/b.js');
+
+// Kezdőlap-változatok: demo/dist/koncepcio/index.html
+mkdirSync('demo/dist/koncepcio', { recursive: true }); execFileSync('npx', ['esbuild', 'demo/koncepcio.js', '--bundle', '--format=esm', '--target=es2022', '--charset=utf8', '--outfile=demo/dist/b.js', '--log-level=error'], { stdio: 'inherit' });
+writeFileSync('demo/dist/koncepcio/index.html', `<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><title>Kezdőlap, öt változat</title>
+<meta name="claude:search" content="Öt változat egy közös napi kihívás appjának kezdőlapjára. Mindegyikben minden csapattag egyforma helyet kap: körben, közös gyűrűn, mászófalon, sorokban vagy egyforma gyűrűkben. Állítható a létszám és a napszak. Sötét, telefonkeretes képek.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}\n${r('demo/koncepcio.css', 'utf8')}</style></head><body><div id="oldal"></div><script type="module">${r('demo/dist/b.js', 'utf8').replace(/<\/script/g, '<\\/script')}</script></body></html>`); rmSync('demo/dist/b.js');
