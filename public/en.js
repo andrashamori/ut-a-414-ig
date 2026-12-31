@@ -120,6 +120,12 @@ Kezdd el egy kicsivel|Start with a small one
 Még #, és te vezetsz.|$1 more and you lead.
 * már végzett|$1 is already done
 Legfrissebb|Latest
+Visszaszámláló|Countdown
+Éjfélkor indulunk. Az első nap: 50.|We start at midnight. Day one: 50.
+Boldog új évet!|Happy New Year!
+Elindult.|It has begun.
+Ez az első nap a 365-ből. Ma 50. Akármi van.|This is day one of 365. 50 today. No matter what.
+Kezdjük|Let's go
 nap a rajtig|days to go
 #, még #|of $1, $2 to go
 megvan a mai|today is done

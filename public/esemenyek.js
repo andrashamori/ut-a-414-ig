@@ -8,10 +8,13 @@ export const ESEM = {
   elsonap: ['Megvan az első nap', 'Január 1., amikor mindenki végzett', { A: 'Csúcsfotó', B: 'Bezárul a kör', C: '1 a 365-ből', D: 'Befutó' }],
 };
 const p = (n) => n.toFixed(1), hegy = (sk, sd) => `<div class="ekep">${sky(sk, SUN[sk])}<svg viewBox="0 120 390 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${land(sk, sd)}</svg></div>`, arny = '<div class="ekep" style="background:linear-gradient(rgba(6,8,12,.55),transparent 30%,transparent 45%,rgba(6,8,12,.86) 80%)"></div>';
+/** Téli éjszaka tűzijátékkal: a rakéták a hegyek mögül szállnak fel. */
+export const ejszaka = (szinek, mod) => `<div class="ekep">${sky('ejjel', [-300, 0, 1])}<canvas data-tuz="${mod}" data-szin="${szinek.join(',')}" aria-hidden="true"></canvas><svg viewBox="0 120 390 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${land('ejjel', 41, { y: 420, step: 48, n: 5 })}</svg></div>`;
 /** Az összes értesített ember, belépési sorrendben. x: { S, uid, col, ini, esc, num, hm, av } */
 export function esemeny(x, e, v, o = {}) {
   const { S, uid, col, ini, esc, num, hm, av } = x, u = S.users[uid], T = S.order.map((i) => S.users[i]), n = T.length, c = col(u), G = T.map(col), h = (t, z = 40, k = '') => `<h1 class="ebe ${k}" style="font-size:${z}px;letter-spacing:-.03em;line-height:1.04">${t}</h1>`, s = (t, d = 0) => `<p class="ebe b" style="font-size:19px;line-height:1.3;--d:${d}s">${t}</p>`, R = { bg: '#0b0f11', ink: '#fff', kep: '' };
   const tobbi = n > 1 ? `${nagyb(hanyan(n))} vagytok egy kötélen. ` : '';
+  if (e === 'ujev') return { ...R, kep: ejszaka(G, 'suru'), html: `<div class="c col" style="margin:auto 0;gap:4px"><p class="ebe b" style="font-size:27px;--d:.2s">Boldog új évet!</p><p class="n nagyszo" style="font-size:clamp(110px,38vw,168px);color:${mix(c, '#ffffff', .15)};--d:.5s;text-shadow:0 8px 40px rgba(0,0,0,.5)">2027</p></div>${h('Elindult.', 40, 'c')}<div class="c">${s('Ez az első nap a 365-ből. Ma 50. Akármi van.', .9)}</div>`, gomb: 'Kezdjük' };
   if (e === 'holnap') {
     if (v === 'A') { const z = n <= 4 ? 58 : n <= 7 ? 42 : n <= 9 ? 33 : 27; return { ...R, kep: hegy('ejjel', 41) + arny, html: `${h('Holnap kezdünk.', 34)}<div class="col" style="gap:${n > 7 ? 2 : 5}px;margin:auto 0">${T.map((q, i) => `<p class="nev" style="font-size:${z}px;color:${col(q)};--d:${p(.5 + i * .4)}s">${esc(q.name)}</p>`).join('')}</div>${s(n > 1 ? 'Mindenki számít rád. És te is rájuk.' : 'Holnap az első ötven vár.', .7 + n * .4)}`, gomb: 'Készen állok' }; }
     if (v === 'B') {
@@ -45,6 +48,8 @@ export function esemeny(x, e, v, o = {}) {
 }
 /** Másodpercenként frissíti a visszaszámlálót, ha épp látszik. */
 export function orak(gyoker = document, most = Date.now()) {
-  const e = gyoker.querySelector('[data-ora]'); if (!e) return; const c = K.clock(most), mp = Math.floor(most / 1000) % 60, h = Math.max(0, 86400 - c.h * 3600 - c.m * 60 - mp); e.textContent = `${Math.floor(h / 3600)}:${String(Math.floor(h / 60) % 60).padStart(2, '0')}:${String(h % 60).padStart(2, '0')}`;
+  const e = gyoker.querySelector('[data-ora]'); if (!e) return; const c = K.clock(most), mp = Math.floor(most / 1000) % 60, h = Math.max(0, 86400 - c.h * 3600 - c.m * 60 - mp); const veg = e.dataset.ora === 'nagy' && h <= 10 && h > 0, t = veg ? String(h) : `${Math.floor(h / 3600)}:${String(Math.floor(h / 60) % 60).padStart(2, '0')}:${String(h % 60).padStart(2, '0')}`;
+  if (e.textContent !== t) { e.textContent = t; if (veg) e.animate?.([{ transform: 'scale(1.35)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,1.4,.4,1)' }); } e.classList.toggle('vegso', veg);
+  const cv = gyoker.querySelector('canvas[data-tuz]'); if (cv) cv.dataset.hatra = h;
   const b = gyoker.querySelector('[data-orasav]'); if (b) b.style.width = (100 - h / 864) + '%';
 }
