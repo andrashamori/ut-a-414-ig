@@ -1019,6 +1019,8 @@ Pár másodperc, és ott az ikon a telefonodon.|A few seconds and the icon is on
 Holnap indul. Fuss át rajta még egyszer.|It starts tomorrow. Run through it once more.
 Ma indul. Fuss át rajta még egyszer.|It starts today. Run through it once more.
 Holnap kezdünk|We start tomorrow
+Megy a visszaszámlálás|The countdown is on
+Nézd meg, mennyi van még éjfélig. A bevezetőt is újra megnézheted.|See how long until midnight. You can watch the intro again too.
 Holnap kezdünk.|We start tomorrow.
 Megvan a névsor. Mindenki számít rád.|The line-up is set. Everyone is counting on you.
 Egy kötélen vagytok. Nézd meg, kivel.|You're on one rope. See who with.

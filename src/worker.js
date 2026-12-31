@@ -200,7 +200,11 @@ export default {
         await db.prepare('INSERT OR REPLACE INTO meta VALUES (?,?)').bind('latta:' + me.id, JSON.stringify(o)).run(); return J({ ok: true });
       } else if (p === '/api/kik') {
         if (!await foe(db, me.id)) return bad('Ezt csak a fő fiók teheti.', 403);
-        const o = {}; for (const u of await users(db)) o[u.id] = []; for (const x of (await db.prepare("SELECT k,v FROM meta WHERE k LIKE 'latta:%'").all()).results) if (o[x.k.slice(6)]) o[x.k.slice(6)] = JSON.parse(x.v); for (const x of (await db.prepare('SELECT DISTINCT uid FROM subs').all()).results) o[x.uid]?.push('ert'); return J({ L: o });
+        const o = {}; for (const u of await users(db)) o[u.id] = []; for (const x of (await db.prepare("SELECT k,v FROM meta WHERE k LIKE 'latta:%'").all()).results) if (o[x.k.slice(6)]) o[x.k.slice(6)] = JSON.parse(x.v); for (const x of (await db.prepare('SELECT DISTINCT uid FROM subs').all()).results) o[x.uid]?.push('ert'); return J({ L: o, szolt: !!await db.prepare("SELECT v FROM meta WHERE k='s:szolj'").first() });
+      } else if (req.method === 'POST' && p === '/api/szolj') { // szilveszter este a fő fiók egyszer szólhat a visszaszámlálóról; ezzel ki is engedi
+        if (!await foe(db, me.id)) return bad('Ezt csak a fő fiók teheti.', 403); const c = clock(Date.now()); if (c.day !== -1 || c.h < 16) return bad('Ez most nem megy.'); if (!await once(db, 'szolj')) return bad('Ez már kiment.');
+        const f = await kapcs(db); f['uj:szilveszter'] = 'be'; await db.prepare("INSERT OR REPLACE INTO meta VALUES ('fl',?)").bind(JSON.stringify(f)).run();
+        const n = await notify(env, (await users(db)).map((u) => u.id), 'Megy a visszaszámlálás', 'Nézd meg, mennyi van még éjfélig. A bevezetőt is újra megnézheted.', '/'); if (!n) { await db.prepare("DELETE FROM meta WHERE k='s:szolj'").run(); return bad('Nem ment ki senkinek. Próbáld újra.'); } return J({ n, fl: f });
       } else if (req.method === 'POST' && p === '/api/tr') return await fordit(env, me, await req.json());
       else if (p !== '/api/events') return bad('Nincs ilyen.', 404);
       const after = Math.max(0, parseInt(url.searchParams.get('after') || '0', 10) || 0), r = (await db.prepare('SELECT * FROM events WHERE id>? ORDER BY id LIMIT 5000').bind(after).all()).results;
