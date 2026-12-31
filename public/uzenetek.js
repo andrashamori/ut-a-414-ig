@@ -1,5 +1,5 @@
 // Az induláshoz tartozó értesítések, változatonként, és az összes értesítés leírása.
-export const ALAP = { holnap: 'B', indul: 'B', elsonap: 'A' }; // ha nem választottál mást a Műhelyben
+export const ALAP = { holnap: 'B', indul: 'A', elsonap: 'A' }; // ha nem választottál mást a Műhelyben
 export const PUSH = {
   holnap: { A: ['Holnap kezdünk', 'Megvan a névsor. Mindenki számít rád.'], B: ['Holnap kezdünk', 'Egy kötélen vagytok. Nézd meg, kivel.'], C: ['Holnap kezdünk', 'Éjfélkor indul. Már csak pár óra.'], D: ['Holnap kezdünk', 'Utolsó este a táborban. Gyere a tűzhöz.'] },
   indul: { A: ['Ma indul', '50 vár. Ezt te ígérted magadnak.'], B: ['Ma indul', '50 vár. Légy az az egy a százból.'], C: ['Ma indul', '50 vár. Írd alá, és kezdd el.'], D: ['Ma indul', '50 vár. Az első lépés a legkisebb.'] },
@@ -8,7 +8,7 @@ export const PUSH = {
 /** Minden értesítés: k = kulcs, mikor, kinek, cím, szöveg, hányszor. A Műhelyben magadnak kipróbálhatod őket. */
 export const ERT = [
   ['holnap', 'Indulás', 'December 31., 16:00', 'Mindenkinek', 'Holnap kezdünk', 'Egy kötélen vagytok. Nézd meg, kivel.', 'Egyszer'],
-  ['indul', 'Indulás', 'Január 1., 8:00', 'Mindenkinek', 'Ma indul', '50 vár. Légy az az egy a százból.', 'Egyszer'],
+  ['indul', 'Indulás', 'Január 1., 8:00', 'Mindenkinek', 'Ma indul', '50 vár. Ezt te ígérted magadnak.', 'Egyszer'],
   ['elsonap', 'Indulás', 'Január 1., amikor az utolsó ember is kész', 'Mindenkinek', 'Szép volt, csapat', 'Közösen megtettétek az első lépést.', 'Egyszer'],
   ['r0', 'Emlékeztető', '13:00, ha még semmit nem írtál be', 'Csak neked', 'Van fél perced?', 'Tíz darab, és elindult a mai nap.', 'Nagyjából háromnaponta'],
   ['r1', 'Emlékeztető', 'Az általad választott órában (alapból 18:00), ha nem végeztél', 'Csak neked', 'Még 34 van hátra', '6 órád van. Kezdd el egy kis sorozattal.', 'Naponta legfeljebb egyszer'],

@@ -73,5 +73,6 @@ A `public/core.js`-t a szerver is használja, a lezárt napokat visszamenőleg i
 - Új, rejtett funkció: vegyél fel egy sort az `UJ` listába az `app.js`-ben, és a kódban `if (uj('kulcs'))`. A Műhelyből engedhető ki mindenkinek.
 - Próbaapp: `/proba.html`, a csapat neveivel és kitalált adatokkal, külön tárolóval.
 - `public/rejtett.js`: havonta két rejtett próba, 24 lelet. Áttekintő oldal: `demo/attekinto.js`, az eredmény `demo/dist/attekinto/index.html`.
+- `vIgeret`, `fogad` (`app.js`): január 1-jén 16 óráig csak az ígéret látszik az első sorozatig. Rejtett funkció, kulcsa `uj:igeret`. `/api/latta` és `/api/kik`: ki melyik induló képernyőt látta, csak a fő fiók olvashatja (Műhely, „Ki hol tart?”).
 - `public/tuzijatek.js`: tűzijáték. A szilveszteri visszaszámláló (`vZar`, `zar` az `app.js`-ben) rejtett funkció, kulcsa `uj:szilveszter`: december 31-én 16 órától éjfélig csak óra és beszélgetés, éjfélkor az `ujev` kártya.
 - `public/napkelte.js`: az új kezdőlap teteje (gyűrű, napkelte, csapat a kötélen). Rejtett funkció, kulcsa `uj:napkelte`: a fő fiók látja, a csapat a Műhelyben kapja meg.

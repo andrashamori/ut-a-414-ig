@@ -147,6 +147,7 @@ export async function tick(env, now = Date.now()) {
   const db = env.DB; await setup(db); const c = clock(now), day = c.day, U = await users(db); if (!U.length || day >= DAYS + 1) return;
   if (day === 0 && c.h >= 8 && c.h < 12 && await once(db, 'ma')) { const [t, b] = await elso(db, 'indul'); await notify(env, U.map((u) => u.id), t, b, '/'); }
   const S = await sums(db, day - 8, day), sum = (u, d) => S[u.id + ':' + d] || 0;
+  if (day < 0 && await once(db, 'indulA')) { const f = await kapcs(db); f['v:indul'] = 'A'; await db.prepare("INSERT OR REPLACE INTO meta VALUES ('fl',?)").bind(JSON.stringify(f)).run(); } // a fő fiók ezt kérte: az ígéret a „Magadnak”
   if (day < 0) { for (const u of U) if (u.start !== FIRST) await db.batch([db.prepare('UPDATE users SET start=? WHERE id=?').bind(FIRST, u.id), log(db, u.id, 'edit', null, null, { start: FIRST }, now)]); if (day === -1 && c.h >= 16 && await once(db, 'rajt')) { const [t, b] = await elso(db, 'holnap'); await notify(env, U.map((u) => u.id), t, b, '/'); } return; }
   for (const u of U) {
     const left = target(u, day) - sum(u, day); if (left <= 0 || day >= DAYS || day < u.first) continue;
@@ -194,6 +195,12 @@ export default {
         if (!await foe(db, me.id)) return bad('Ezt csak a fő fiók teheti.', 403); const b = await req.json();
         if (p === '/api/ertproba') { const x = ERT.find((q) => q[0] === b.k); return x ? J({ ok: await notify(env, [me.id], x[4], x[5], '/') > 0 }) : bad('Nincs ilyen.', 404); }
         const k = str(b.k, 40), v = str(b.v, 10), f = await kapcs(db); if (!/^(v:(holnap|indul|elsonap)|uj:[a-z0-9]+)$/.test(k) || !/^([A-D]|be|ki)$/.test(v)) return bad('Ismeretlen művelet.'); f[k] = v; await db.prepare("INSERT OR REPLACE INTO meta VALUES ('fl',?)").bind(JSON.stringify(f)).run(); return J({ fl: f });
+      } else if (req.method === 'POST' && p === '/api/latta') { // melyik induló képernyőt látta már; csak a fő fiók olvashatja
+        const L = ['holnap', 'bevezeto', 'ora', 'ujev', 'igeret'], b = await req.json(), k = L.filter((x) => Array.isArray(b.k) && b.k.includes(x)), r = await db.prepare('SELECT v FROM meta WHERE k=?').bind('latta:' + me.id).first(), o = [...new Set([...(r ? JSON.parse(r.v) : []), ...k])];
+        await db.prepare('INSERT OR REPLACE INTO meta VALUES (?,?)').bind('latta:' + me.id, JSON.stringify(o)).run(); return J({ ok: true });
+      } else if (p === '/api/kik') {
+        if (!await foe(db, me.id)) return bad('Ezt csak a fő fiók teheti.', 403);
+        const o = {}; for (const u of await users(db)) o[u.id] = []; for (const x of (await db.prepare("SELECT k,v FROM meta WHERE k LIKE 'latta:%'").all()).results) if (o[x.k.slice(6)]) o[x.k.slice(6)] = JSON.parse(x.v); for (const x of (await db.prepare('SELECT DISTINCT uid FROM subs').all()).results) o[x.uid]?.push('ert'); return J({ L: o });
       } else if (req.method === 'POST' && p === '/api/tr') return await fordit(env, me, await req.json());
       else if (p !== '/api/events') return bad('Nincs ilyen.', 404);
       const after = Math.max(0, parseInt(url.searchParams.get('after') || '0', 10) || 0), r = (await db.prepare('SELECT * FROM events WHERE id>? ORDER BY id LIMIT 5000').bind(after).all()).results;

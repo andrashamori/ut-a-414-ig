@@ -121,6 +121,8 @@ Még #, és te vezetsz.|$1 more and you lead.
 * már végzett|$1 is already done
 Legfrissebb|Latest
 Visszaszámláló|Countdown
+Bevezető újra|Watch the intro again
+Beviszem az első sorozatom|Log my first set
 Éjfélkor indulunk. Az első nap: 50.|We start at midnight. Day one: 50.
 Boldog új évet!|Happy New Year!
 Elindult.|It has begun.
