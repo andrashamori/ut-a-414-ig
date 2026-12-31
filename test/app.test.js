@@ -166,6 +166,10 @@ test('ráadás: ha valaki egy teljes napi adaggal többet csinál a héten, a k�
   const q = Array.from({ length: 60 }, (_, d) => d).filter((d) => K.camp(d) && !K.camp(d).own && !K.camp(d).gate && K.camp(d).style !== 'raadas'); for (let d = 0; d < 60; d++) for (const u of ['a', 'b']) ev(u, 'set', d, { n: 50 + d + (u === 'a' && q.slice(1, 3).some((x) => d <= x && d > x - 3) ? 60 : 0) });
   const S = K.reduce(K.blank(), E); assert.equal(stilus(S, q[0]), K.camp(q[0]).style); assert.equal(stilus(S, q[1]), 'raadas'); assert.equal(stilus(S, q[2]), K.camp(q[2]).style); // kétszer egymás után nem
 });
+test('a szerver saját értesítésszövegei is angolul mennek', () => {
+  const L = ['Zsuzsi kötélre lépett', 'Zsuzsi megcsinálta a mait', 'Zsuzsi visszakapaszkodik', 'Zsuzsi új belépőkódot kért neked', 'Zsuzsi állja', 'Zsuzsi most kihagyja', 'Zsuzsi kötele elszakadt', '4 nap alatt utolér titeket. Bökd meg, ha elakad.', 'Ha nem te kérted tőle, szólj neki.', 'Szép volt ma.', 'Indul a párbaj, vasárnap estig tart.', 'Hívd ki máskor.', 'Még visszahúzhatjátok. Bökd meg.', 'Még 12 hiányzik', 'Nem értél vissza a kötélhez. Tervezd meg újra.', 'Működik az értesítés', 'Innentől szólunk, ha kell. Akármi van.', 'Megy a visszaszámlálás', 'Nézd meg, mennyi van még éjfélig. A bevezetőt is újra megnézheted.'];
+  for (const x of L) { const y = en(x); assert.notEqual(y, x); assert.ok(!/[áéíóöőúüű]/i.test(y), x + ' -> ' + y); }
+});
 test('minden értesítésminta szövege ismerős az angol változatnak is', () => { for (const [, , , , c, s] of ERT) for (const x of [c, s]) if (/[áéíóöőúüű]/i.test(x) && !/garázsban/.test(x)) assert.ok(!/[íóöőúüű]/i.test(en(x)), x + ' -> ' + en(x)); for (const e of Object.values(PUSH)) for (const v of Object.values(e)) for (const x of v) assert.notEqual(en(x), x); });
 
 test('rejtett próbák: 24 nap, 24 lelet, mindegyik teljesíthető, és csak aznap', () => {

@@ -38,6 +38,8 @@ function take(j) { if (!j.events) return; if (S.dirty) { S = K.reduce(K.blank(),
 let busy = null, ver = null, ujabb = false; // ha a szerveren új változat van, a következő nyugodt pillanatban újratölt
 const csere = () => { if (ujabb && !ui.m && !ui.on && !queue.length && !/INPUT/.test(document.activeElement?.tagName)) location.reload(); };
 /** A fő fióknak a Műhelyben: ki látta már az indulás lépéseit. Csak azt küldi el, ami még nem ment el. */
+let nyb = false; const nyelvet = async () => { // az értesítés nyelvét a szerver dönti el, ezért tudnia kell, mit választottál
+  if (demo || !tok || !lang || !me() || nyb || ls.get('nyok') === lang + uid) return; nyb = true; const l = lang; try { await api('do?after=999999999', { t: 'edit', lang: l }); ls.set('nyok', l + uid); } catch {} nyb = false; };
 const JELEK = { holnap: 'holnap', rajt: 'bevezeto', ora: 'ora', ujev: 'ujev', indul: 'igeret' };
 let ment = ls.get('latta') || []; const jelent = async () => { if (demo || !tok || !me() || now().day < -1 || now().day > 3) return; const L = Object.keys(JELEK).filter((k) => seen[k]).map((k) => JELEK[k]); if (L.every((k) => ment.includes(k))) return; try { await api('latta', { k: L }); ls.set('latta', ment = L); } catch {} };
 const sync = (full) => (busy ||= (async () => {
@@ -45,14 +47,14 @@ const sync = (full) => (busy ||= (async () => {
     while (queue.length) { take(await api('do?after=' + S.last, queue[0]).catch((e) => { if (e.status === 400) return {}; throw e; })); queue.shift(); ls.set('q', queue); }
     let j; do { j = await api('events?after=' + (full && !vap ? 0 : S.last)); take(j); } while (j.more); online = true;
   } catch (e) { online = false; if (e.status === 401) logout(); }
-})().finally(() => { busy = null; draw(); csere(); rajt(); jelent(); }));
+})().finally(() => { busy = null; draw(); csere(); rajt(); jelent(); nyelvet(); }));
 const helyi = (b) => K.reduce({ ...S, last: 0 }, [{ id: 1e12 + b.at % 1e9, uid, t: b.t, day: b.day, n: b.n, at: b.at, d: b }]); // amit még nem láthatott a szerver
 async function act(b, ok) {
   b.at = Date.now();
   try { take(await api('do?after=' + S.last, b)); online = true; ok?.(); draw(); return true; }
   catch (e) { if (!e.status && ['set', 'end', 'chat'].includes(b.t)) { queue.push(b); ls.set('q', queue); S.dirty = true; helyi(b); toast('Nincs net. Eltettem, és elküldöm, amint lehet.'); ok?.(); draw(); return true; } toast(e.status ? e.message : 'Nincs net. Próbáld újra.'); return false; }
 }
-function logout() { if (!demo) navigator.serviceWorker?.ready.then((r) => r.pushManager.getSubscription()).then((x) => x?.unsubscribe()).catch(() => {}); for (const k of ['tok', 'uid', 'ev', 'q', 'seen', 'inv', 'push', 'latta']) ls.set(k, null); ment = []; tok = uid = inv = vap = null; evs = []; queue = []; seen = {}; S = K.blank(); loaded = false; ui.m = null; ui.on = null; boot(); }
+function logout() { if (!demo) navigator.serviceWorker?.ready.then((r) => r.pushManager.getSubscription()).then((x) => x?.unsubscribe()).catch(() => {}); for (const k of ['tok', 'uid', 'ev', 'q', 'seen', 'inv', 'push', 'latta', 'nyok']) ls.set(k, null); ment = []; tok = uid = inv = vap = null; evs = []; queue = []; seen = {}; S = K.blank(); loaded = false; ui.m = null; ui.on = null; boot(); }
 let tt; const toast = (x) => { x = t1(x); $('.toast')?.remove(); app.insertAdjacentHTML('beforeend', `<div class="toast" role="status">${esc(x)}</div>`); clearTimeout(tt); tt = setTimeout(() => $('.toast')?.remove(), 3400); };
 
 // ---------- értesítés
