@@ -234,7 +234,7 @@ function chat() {
 function vCsapat(u) {
   const d = now().day, A = members(), T = team().sort((a, b) => K.done(b, d) / K.target(b, d) - K.done(a, d) / K.target(a, d)), O = A.filter((x) => !K.active(x)), un = S.msgs.filter((x) => x.uid !== uid && x.id > (seen.chat || 0)).length, ch = ui.cs === 'chat';
   const seg = `<div class="seg"><button data-a="cs|kotel" aria-pressed="${!ch}">A kötél</button><button data-a="cs|chat" aria-pressed="${ch}">Beszélgetés${un && !ch ? ` <b class="uj">${un}</b>` : ''}</button></div>`;
-  if (ch) return `<div class="scr" id="cs" style="padding-bottom:0;overflow:hidden">${seg}<div class="col" id="chat">${chat()}</div></div><form class="comp" data-f="chat"><div class="chips">${['Akármi van', 'Rajtad a sor', 'Szép volt'].map((x) => `<button type="button" class="chip" data-a="say|${x}">${x}</button>`).join('')}</div><div class="row" style="gap:8px"><input id="msg" maxlength="400" placeholder="Üzenet" aria-label="Üzenet a csapatnak" autocomplete="off" enterkeyhint="send"><button class="kuld" aria-label="Küldés"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></form>`;
+  if (ch) return `<div class="scr" id="cs" style="padding-bottom:0;overflow:hidden">${seg}<div class="col" id="chat">${chat()}</div><form class="comp" data-f="chat"><button type="button" class="legalja" data-a="alja">Legfrissebb</button><div class="chips">${['Akármi van', 'Rajtad a sor', 'Szép volt'].map((x) => `<button type="button" class="chip" data-a="say|${x}">${x}</button>`).join('')}</div><div class="row" style="gap:8px"><input id="msg" maxlength="400" placeholder="Üzenet" aria-label="Üzenet a csapatnak" autocomplete="off" enterkeyhint="send"><button class="kuld" aria-label="Küldés"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></form></div>`;
   const H = 90 + T.length * 88 + (O.length ? 40 + O.length * 88 : 0), man = (x, y, i, br) => { const r = left(x, d), e = i % 2, pre = d < 0; return `<g class="hit" data-a="who|${x.id}" role="button" aria-label="${esc(x.name)}"><circle cx="175" cy="${y}" r="42" fill="${br ? '#6c787e' : col(x)}" opacity=".2"/><circle cx="175" cy="${y}" r="28" fill="${br ? '#7b878d' : col(x)}" stroke="#fff" stroke-width="2.500"/><text x="175" y="${y + 10}" text-anchor="middle" font-size="28" font-weight="700" fill="${INK}">${ini(x)}</text><text x="${e ? 124 : 226}" y="${y - 2}" text-anchor="${e ? 'end' : 'start'}" font-size="18" font-weight="700" fill="#fff">${esc(x.name)}</text><text x="${e ? 124 : 226}" y="${y + 19}" text-anchor="${e ? 'end' : 'start'}" font-size="15" font-weight="600" fill="#c3cdd2">${br ? 'elszakadt' : x.plan ? 'visszaúton' : pre ? 'készen áll' : r ? 'még ' + r : 'kész'}</text></g>`; };
   const y1 = 30 + T.length * 88, rope = (a, b, x = '') => `<g ${x}><path d="M175 ${a}V${b}" stroke="#e9e2d4" stroke-width="7"/><path d="M175 ${a}V${b}" stroke="#8f8672" stroke-width="7" stroke-dasharray="3 9"/></g>`;
   return `<div class="scr">${seg}${head(A.length < 2 ? 'Még egyedül tartod' : O.length ? `${T.length} / ${A.length} a kötélen` : `${['', '', 'Ketten', 'Hárman', 'Négyen', 'Öten', 'Hatan'][A.length] || A.length + '-en'} tartjátok`, O.length ? `${names(O)} kötele elszakadt` : d > 0 ? (ropeDays(d) ? `${ropeDays(d)} napja tart` : 'Ma újra megfeszül') : 'Január 1-jén feszül meg', btn('Meghívok', 'invite', 'sec sm'))}
@@ -402,7 +402,11 @@ function vOn() {
 
 // ---------- rajzolás
 const ICO = { ma: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5', hegy: 'M2 20L9 7l4 7 3-5 6 11zM9 7V3l4 1.500L9 6', csapat: 'M8 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M18 14c2.500.700 4 2.600 4 6', stat: 'M5 20v-7M12 20V5M19 20v-10' };
-let last = '', lastO = '', lastTab = '', lastM = '', lastMsg = 0; app.innerHTML = '<div id="base"></div><div id="over"></div>'; const base = $('#base'), over = $('#over');
+let last = '', lastO = '', lastTab = '', lastM = '', lastMsg = 0, alul = true; app.innerHTML = '<div id="base"></div><div id="over"></div>'; const base = $('#base'), over = $('#over');
+/** A beszélgetés alja: aki ott van, ott is marad, aki följebb olvas, azt nem rántjuk el. */
+const lent = (c = $('#chat')) => { if (!c) return; c.scrollTop = c.scrollHeight; alul = true; app.classList.remove('fent'); };
+base.addEventListener('scroll', (e) => { const c = e.target; if (c.id !== 'chat') return; alul = c.scrollHeight - c.scrollTop - c.clientHeight < 60; app.classList.toggle('fent', !alul); }, true);
+document.fonts?.ready.then(() => { if (alul) lent(); });
 const still = (e, q) => e.querySelectorAll(q).forEach((x) => { x.style.animation = 'none'; });
 function put(box, h) { // beírás közben ne vesszen el a szöveg és a billentyűzet
   const f = document.activeElement, id = f?.id && box.contains(f) ? f.id : '', v = id ? [f.value, f.selectionStart] : null; box.innerHTML = th(h); if (!id) return; const e = document.getElementById(id); if (e) { e.value = v[0]; e.focus({ preventScroll: true }); try { e.setSelectionRange(v[1], v[1]); } catch {} }
@@ -410,19 +414,19 @@ function put(box, h) { // beírás közben ne vesszen el a szöveg és a billent
 function draw() {
   ids(); const u = me(); let h, o = '';
   if (ui.on) h = vOn(); else if (!u) h = `<div class="scr c"><h1 style="margin:auto">${online ? 'No Matter What' : 'Nincs kapcsolat'}</h1>${online ? '' : btn('Újra', 'retry')}</div>`; else {
-    app.style.setProperty('--me', col(u)); if (ui.tab === 'csapat' && ui.cs === 'chat' && S.msgs.length && seen.chat !== S.msgs.at(-1).id) { seen.chat = S.msgs.at(-1).id; ls.set('seen', seen); } const un = S.msgs.filter((x) => x.uid !== uid && x.id > (seen.chat || 0)).length;
+    app.style.setProperty('--me', col(u)); if (seen.chat >= 1e12) seen.chat = 0; const lm = S.msgs.findLast((x) => x.id < 1e12)?.id; if (ui.tab === 'csapat' && ui.cs === 'chat' && lm && seen.chat !== lm) { seen.chat = lm; ls.set('seen', seen); } const un = S.msgs.filter((x) => x.uid !== uid && x.id > (seen.chat || 0)).length;
     const tb = (k, t, dt) => `<button data-a="tab|${k}" ${ui.tab === k ? 'aria-current="page"' : ''}>${dt ? '<i></i>' : ''}<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t}</button>`;
     h = { ma: vMa, hegy: vHegy, csapat: vCsapat, stat: vStat }[ui.tab](u) + `<nav>${tb('ma', 'Ma')}${tb('hegy', 'Hegy', inbox(u).length)}<button class="plus" data-a="log" aria-label="Új sorozat beírása"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 4v18M4 13h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>${tb('csapat', 'Csapat', un)}${tb('stat', 'Statisztika')}</nav>`; o = ui.m ? M[ui.m.k](u, ui.m) : '';
   }
   if (ui.m?.k === 'esemeny' || ui.m?.k === 'rejtett') setTimeout(() => orak(over));
   const key = ui.on ? 'on' + ui.on.s : ui.tab + ui.mode + ui.month + ui.cs, mk = ui.m ? ui.m.k + (ui.m.step || 0) + (ui.m.open ? 1 : 0) + (ui.m.p || 0) + (ui.m.end ? 1 : 0) + (ui.m.e || '') + (ui.m.v || '') + (ui.m.ir ? 1 : 0) : '';
   if (h !== last) {
-    const sc = base.querySelector('.scr')?.scrollTop || 0, same = key === lastTab, box = $('#chat');
+    const sc = base.querySelector('.scr')?.scrollTop || 0, same = key === lastTab, box = $('#chat'), ct = box?.scrollTop || 0;
     if (same && box && ui.cs === 'chat' && document.activeElement?.id === 'msg') { const t = document.createElement('template'); t.innerHTML = th(h); box.innerHTML = t.content.querySelector('#chat').innerHTML; }
-    else { put(base, h); if (same) { const e = base.querySelector('.scr'); if (e) { e.style.animation = 'none'; e.scrollTop = sc; } still(base, '.ring'); } }
+    else { put(base, h); if (same) { const e = base.querySelector('.scr'); if (e) { e.style.animation = 'none'; e.scrollTop = sc; } still(base, '.ring'); const q = $('#chat'); if (q) q.scrollTop = ct; } }
     mozdul(base, same); last = h; const mp = base.querySelector('.map .world'); if (mp && !ui.on) map.mount(mp.parentNode, mapO); ui.from = null;
   }
-  const c = $('#chat'), n = S.msgs.at(-1)?.id || 0; if (c && (key !== lastTab || n !== lastMsg)) c.scrollTop = 1e6; lastMsg = n; lastTab = key;
+  const c = $('#chat'), n = S.msgs.at(-1)?.id || 0; if (c && (key !== lastTab || alul || (n !== lastMsg && S.msgs.at(-1)?.uid === uid))) lent(c); lastMsg = n; lastTab = key;
   if (o !== lastO) { const sm = over.querySelector('.full,.sheet')?.scrollTop || 0; put(over, o); if (mk && mk === lastM) { still(over, '.full,.sheet,.veil'); const e = over.querySelector('.full,.sheet'); if (e) e.scrollTop = sm; } lastO = o; }
   lastM = mk;
 }
@@ -431,7 +435,7 @@ const share = (o) => act({ t: 'share', ...o }, () => { ui.m = null; ui.tab = 'cs
 const copy = async (x, ok) => { try { await navigator.clipboard.writeText(x); toast(ok); } catch { toast(x); } };
 
 const A = {
-  close: shut, none() {}, muhely() { open('muhely'); }, probaapp() { if (demo) toast('Ez az igazi appban nyílik meg.'); else location.href = '/proba.html'; }, esemproba(e, _, v) { open('esemeny', { e, v, proba: 1 }); }, alair() { ui.m.ir = 1; draw(); navigator.vibrate?.(20); },
+  close: shut, none() {}, alja() { lent(); }, muhely() { open('muhely'); }, probaapp() { if (demo) toast('Ez az igazi appban nyílik meg.'); else location.href = '/proba.html'; }, esemproba(e, _, v) { open('esemeny', { e, v, proba: 1 }); }, alair() { ui.m.ir = 1; draw(); navigator.vibrate?.(20); },
   rejtett(d) { mark('r' + d); open('rejtett', { d: +d }); },
   esemok(e) { mark(e); ui.m = null; if (e === 'holnap') return ujra(1); shut(); }, async flag(k, b, v) { b.disabled = true; try { const j = demo ? { fl: { ...fl, [k]: v } } : await api('flag', { k, v }); ls.set('fl', fl = j.fl); toast('Elmentve. Mindenkinél ez él.'); } catch (e) { toast(e.message || 'Nincs net. Próbáld újra.'); } b.disabled = false; draw(); }, async ertproba(k) { if (demo) return toast('A mintában nincs értesítés.'); try { const j = await api('ertproba', { k }); toast(j.ok ? 'Elküldtem neked.' : 'Nem ment ki. Kapcsold be az értesítést a Beállításokban.'); } catch (e) { toast(e.message || 'Nincs net. Próbáld újra.'); } }, retry: () => sync(true),
   tab(k) { ui.tab = k; ui.m = null; ui.vissza = null; if (k === 'hegy') { ui.month = null; ui.mode = 'ut'; } draw(); }, cs(k) { ui.cs = k; draw(); }, itt() { map.fly(mapO.itt.z ? mapO.itt : { ...mapO.itt, z: Math.max(map.cam.z, 1.5) }, 800); },
@@ -479,7 +483,7 @@ async function boot() {
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); globalThis.__pr = e; if (ui.on) { ui.on.pr = e; draw(); } }); addEventListener('appinstalled', () => { if (ui.on?.s === 'inst') { ui.on.kint = 1; draw(); } }); addEventListener('hashchange', hash);
 // a képernyő nem nagyítható, csak a térkép; a billentyűzet fölé csúszik a beviteli sor
 for (const e of ['gesturestart', 'gesturechange']) document.addEventListener(e, (x) => x.preventDefault(), { passive: false });
-const vv = globalThis.visualViewport, kb = () => { const k = Math.max(0, app.offsetHeight - vv.height - vv.offsetTop); app.style.setProperty('--kb', k + 'px'); app.classList.toggle('kb', k > 140 && /INPUT/.test(document.activeElement?.tagName)); if (k > 140 && scrollY) scrollTo(0, 0); const c = $('#chat'); if (c) c.scrollTop = 1e6; }; vv?.addEventListener('resize', kb); vv?.addEventListener('scroll', kb); addEventListener('focusout', () => setTimeout(kb, 80));
+const vv = globalThis.visualViewport, kb = () => { const k = Math.max(0, app.offsetHeight - vv.height - vv.offsetTop); app.style.setProperty('--kb', k + 'px'); app.classList.toggle('kb', k > 140 && /INPUT/.test(document.activeElement?.tagName)); if (k > 140 && scrollY) scrollTo(0, 0); if (alul) lent(); }; vv?.addEventListener('resize', kb); vv?.addEventListener('scroll', kb); addEventListener('focusout', () => setTimeout(kb, 80));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && (tok || demo)) { sync(); pushCheck(); } }); setInterval(() => { if (!document.hidden && (tok || demo) && !ui.on) sync(); }, 20000);
 if ('serviceWorker' in navigator && !demo) { navigator.serviceWorker.register('/sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('message', (e) => { if (e.data?.url) { location.hash = new URL(e.data.url).hash; } sync().then(hash); }); }
 if (demo) { uid = demo.uid; } boot(); setInterval(() => orak(over), 1000);

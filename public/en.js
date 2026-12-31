@@ -119,6 +119,7 @@ Kezdd el egy kicsivel|Start with a small one
 * # darabbal előtted jár|$1 is $2 ahead of you
 Még #, és te vezetsz.|$1 more and you lead.
 * már végzett|$1 is already done
+Legfrissebb|Latest
 nap a rajtig|days to go
 #, még #|of $1, $2 to go
 megvan a mai|today is done
