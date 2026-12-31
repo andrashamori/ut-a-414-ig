@@ -189,7 +189,7 @@ export default {
         const b = await req.json(); let host = ''; try { const q = new URL(b.endpoint); host = q.protocol === 'https:' || env.DEV ? q.hostname : ''; } catch {}
         if (!host || typeof b.keys?.p256dh !== 'string' || typeof b.keys?.auth !== 'string') return bad('Hibás feliratkozás.');
         if (!env.DEV && !/(^|\.)(googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(host)) return bad('Ismeretlen értesítési szolgáltató.');
-        await db.prepare('INSERT OR REPLACE INTO subs VALUES (?,?,?,?)').bind(b.endpoint, me.id, b.keys.p256dh, b.keys.auth).run();
+        if (b.regi && !await db.prepare('SELECT uid FROM subs WHERE endpoint=? AND uid=?').bind(b.endpoint, me.id).first()) return J({ ismeretlen: true }); await db.prepare('INSERT OR REPLACE INTO subs VALUES (?,?,?,?)').bind(b.endpoint, me.id, b.keys.p256dh, b.keys.auth).run();
         const n = b.quiet ? 1 : await notify(env, [me.id], 'Működik az értesítés', 'Innentől szólunk, ha kell. Akármi van.'); return J({ ok: n > 0 });
       } else if (req.method === 'POST' && (p === '/api/flag' || p === '/api/ertproba')) {
         if (!await foe(db, me.id)) return bad('Ezt csak a fő fiók teheti.', 403); const b = await req.json();
@@ -197,10 +197,10 @@ export default {
         const k = str(b.k, 40), v = str(b.v, 10), f = await kapcs(db); if (!/^(v:(holnap|indul|elsonap)|uj:[a-z0-9]+)$/.test(k) || !/^([A-D]|be|ki)$/.test(v)) return bad('Ismeretlen művelet.'); f[k] = v; await db.prepare("INSERT OR REPLACE INTO meta VALUES ('fl',?)").bind(JSON.stringify(f)).run(); return J({ fl: f });
       } else if (req.method === 'POST' && p === '/api/latta') { // melyik induló képernyőt látta már; csak a fő fiók olvashatja
         const L = ['holnap', 'bevezeto', 'ora', 'ujev', 'igeret'], b = await req.json(), k = L.filter((x) => Array.isArray(b.k) && b.k.includes(x)), r = await db.prepare('SELECT v FROM meta WHERE k=?').bind('latta:' + me.id).first(), o = [...new Set([...(r ? JSON.parse(r.v) : []), ...k])];
-        await db.prepare('INSERT OR REPLACE INTO meta VALUES (?,?)').bind('latta:' + me.id, JSON.stringify(o)).run(); return J({ ok: true });
+        await db.prepare('INSERT OR REPLACE INTO meta VALUES (?,?)').bind('latta:' + me.id, JSON.stringify(o)).run(); if (b.h === '') await db.prepare('DELETE FROM meta WHERE k=?').bind('ehiba:' + me.id).run(); else if (str(b.h, 60)) await db.prepare('INSERT OR REPLACE INTO meta VALUES (?,?)').bind('ehiba:' + me.id, str(b.h, 60)).run(); return J({ ok: true });
       } else if (p === '/api/kik') {
         if (!await foe(db, me.id)) return bad('Ezt csak a fő fiók teheti.', 403);
-        const o = {}; for (const u of await users(db)) o[u.id] = []; for (const x of (await db.prepare("SELECT k,v FROM meta WHERE k LIKE 'latta:%'").all()).results) if (o[x.k.slice(6)]) o[x.k.slice(6)] = JSON.parse(x.v); for (const x of (await db.prepare('SELECT DISTINCT uid FROM subs').all()).results) o[x.uid]?.push('ert'); return J({ L: o, szolt: !!await db.prepare("SELECT v FROM meta WHERE k='s:szolj'").first() });
+        const o = {}; for (const u of await users(db)) o[u.id] = []; for (const x of (await db.prepare("SELECT k,v FROM meta WHERE k LIKE 'latta:%'").all()).results) if (o[x.k.slice(6)]) o[x.k.slice(6)] = JSON.parse(x.v); for (const x of (await db.prepare('SELECT DISTINCT uid FROM subs').all()).results) o[x.uid]?.push('ert'); const H = {}; for (const x of (await db.prepare("SELECT k,v FROM meta WHERE k LIKE 'ehiba:%'").all()).results) if (!o[x.k.slice(6)]?.includes('ert')) H[x.k.slice(6)] = x.v; return J({ L: o, H, szolt: !!await db.prepare("SELECT v FROM meta WHERE k='s:szolj'").first() });
       } else if (req.method === 'POST' && p === '/api/szolj') { // szilveszter este a fő fiók egyszer szólhat a visszaszámlálóról; ezzel ki is engedi
         if (!await foe(db, me.id)) return bad('Ezt csak a fő fiók teheti.', 403); const c = clock(Date.now()); if (c.day !== -1 || c.h < 16) return bad('Ez most nem megy.'); if (!await once(db, 'szolj')) return bad('Ez már kiment.');
         const f = await kapcs(db); f['uj:szilveszter'] = 'be'; await db.prepare("INSERT OR REPLACE INTO meta VALUES ('fl',?)").bind(JSON.stringify(f)).run();
