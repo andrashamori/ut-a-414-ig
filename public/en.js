@@ -122,6 +122,8 @@ Még #, és te vezetsz.|$1 more and you lead.
 Legfrissebb|Latest
 Visszaszámláló|Countdown
 Bevezető újra|Watch the intro again
+Ezt ígérted|You promised this
+Bezárom|Close
 Beviszem az első sorozatom|Log my first set
 Éjfélkor indulunk. Az első nap: 50.|We start at midnight. Day one: 50.
 Boldog új évet!|Happy New Year!
